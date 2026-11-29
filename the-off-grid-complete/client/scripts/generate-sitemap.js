@@ -44,9 +44,19 @@ async function getJournalPaths() {
 
 async function getProductPaths() {
   try {
-    const res = await fetch(`${API_URL}/products`);
-    if (!res.ok) throw new Error(`API returned ${res.status}`);
-    const products = await res.json();
+    // The API may be asleep on free hosting; give it a few patient attempts before giving up.
+    let products = null, lastErr;
+    for (let attempt = 1; attempt <= 4 && products === null; attempt++) {
+      try {
+        const res = await fetch(`${API_URL}/products`, { signal: AbortSignal.timeout(30000) });
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        products = await res.json();
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 4) await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
+    if (products === null) throw lastErr;
     if (!Array.isArray(products)) return [];
     return products.map((p) => ({
       path: p.slug ? `/product/${p.id}/${p.slug}` : `/product/${p.id}`,

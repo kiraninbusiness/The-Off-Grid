@@ -33,13 +33,14 @@ export default function Account({user,setUser,orders=[],onAuthenticated=()=>{}})
  useEffect(()=>{
   if(!clientId||mode==="profile"||forgot)return;
   let cancelled=false,tries=0;
+  if(!window.google?.accounts?.id&&!document.getElementById("gsi-client")){const sc=document.createElement("script");sc.id="gsi-client";sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.defer=true;document.head.appendChild(sc)}
   const tryInit=()=>{
    if(cancelled)return;
    if(window.google?.accounts?.id&&googleDivRef.current){
     window.google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential});
     googleDivRef.current.innerHTML="";
-    window.google.accounts.id.renderButton(googleDivRef.current,{theme:"filled_black",size:"large",width:330,text:mode==="register"?"signup_with":"signin_with"});
-   }else if(tries<20){tries++;setTimeout(tryInit,250)}
+    window.google.accounts.id.renderButton(googleDivRef.current,{theme:"outline",size:"large",width:330,text:mode==="register"?"signup_with":"signin_with"});
+   }else if(tries<60){tries++;setTimeout(tryInit,250)}
   };
   tryInit();
   return()=>{cancelled=true};
