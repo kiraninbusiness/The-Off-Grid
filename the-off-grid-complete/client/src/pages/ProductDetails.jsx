@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
+import {trackViewItem} from "../lib/tracking";
 import {Link,useNavigate} from "react-router-dom";
 import {ArrowLeft,Heart,ShoppingBag,Truck,ShieldCheck,RotateCcw,Minus,Plus,Bell,ZoomIn,Check,ChevronLeft,ChevronRight,Ruler,Share2,Copy} from "lucide-react";
 import SizeGuideModal from "../components/SizeGuideModal";
@@ -51,7 +52,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
   }
  } : {});
 
- useEffect(()=>{if(product)trackRecentlyViewed(product.id)},[product?.id]);
+ useEffect(()=>{if(product){trackRecentlyViewed(product.id);trackViewItem(product)}},[product?.id]);
  useEffect(()=>{setSize("");setColor(product?.color||"");setImageIndex(0);setQty(1)},[product?.id]);
  useEffect(()=>{
   const handleLook=(event)=>{

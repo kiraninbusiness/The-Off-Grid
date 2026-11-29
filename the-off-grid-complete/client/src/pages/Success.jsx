@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { trackPurchase } from "../lib/tracking";
 import { Link, useLocation } from "react-router-dom";
 
 export default function Success() {
   const { state } = useLocation();
   const order = state?.order;
+  useEffect(() => { trackPurchase(order); }, [order?.id]);
   const displayId = order?.id ? `OG${String(order.id).replace(/^OG/, "").padStart(6, "0")}` : null;
 
   return (

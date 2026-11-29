@@ -27,6 +27,7 @@ import PRODUCTS from "./data/products.js";
 import "./styles.css";
 import "./search-autocomplete.css";
 import "./vexo.css";
+import { initTracking, pageView, trackAddToCart } from "./lib/tracking";
 import { productUrl } from "./utils/productUrl";
 
 export default function App() {
@@ -68,6 +69,8 @@ export default function App() {
     // interrupt partway, landing short of the top.
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [location.pathname]);
+  useEffect(() => { initTracking(); }, []);
+  useEffect(() => { pageView(location.pathname + location.search); }, [location.pathname]);
 
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -219,6 +222,7 @@ export default function App() {
   const cartSyncQueueRef = useRef(Promise.resolve());
   cartRef.current = cart;
   const addCart = (product) => {
+    trackAddToCart(product, 1);
     const same = (item) => String(item.id) === String(product.id) && String(item.selectedSize || "") === String(product.selectedSize || "") && String(item.selectedColor || "") === String(product.selectedColor || "");
     const current = cartRef.current;
     const existing = current.find(same);

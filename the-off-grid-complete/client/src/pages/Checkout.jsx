@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, Trash2, ShieldCheck, Tag, LockKeyhole } from "lucide-react";
 import { api } from "../api";
+import { trackBeginCheckout } from "../lib/tracking";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -27,6 +28,7 @@ const loadRazorpay = () =>
 
 export default function Checkout({ cart, setCart, user, onOrder }) {
   const nav = useNavigate();
+  useEffect(() => { if (cart?.length) trackBeginCheckout(cart, cart.reduce((n, c) => n + Number(c.price || 0) * Number(c.qty || c.quantity || 1), 0)); }, []);
   const paymentSucceededRef = useRef(false);
   const [form, setForm] = useState({
     name: user?.name || "",
