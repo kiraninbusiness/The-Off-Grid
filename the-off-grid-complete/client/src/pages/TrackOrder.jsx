@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock3, Package, Truck, XCircle } from "lucide-react";
 import { api } from "../api";
 
-const steps = ["pending", "processing", "shipped", "delivered"];
+const steps = ["placed", "confirmed", "packed", "shipped", "out for delivery", "delivered"];
+const STAGE = { pending: 0, placed: 0, awaiting_payment: 0, confirmed: 1, paid: 1, accepted: 1, processing: 2, packed: 2, ready_to_ship: 2, shipped: 3, in_transit: 3, out_for_delivery: 4, delivered: 5, complete: 5, completed: 5 };
 
 export default function TrackOrder({ orders = [] }) {
   const location = useLocation();
@@ -43,7 +44,7 @@ export default function TrackOrder({ orders = [] }) {
     return () => { cancelled = true; };
   }, [id, existing]);
 
-  const current = order ? steps.indexOf(order.status) : -1;
+  const current = order ? (STAGE[String(order.status || "pending").toLowerCase().replace(/\s+/g, "_")] ?? 0) : -1;
   const displayId = order ? `OG${String(order.id).padStart(6, "0")}` : id;
 
   return (
