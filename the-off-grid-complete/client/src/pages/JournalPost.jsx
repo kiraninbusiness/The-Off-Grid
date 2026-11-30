@@ -51,7 +51,7 @@ export default function JournalPost() {
           <h2>MORE FROM THE JOURNAL</h2>
           {others.map((p) => (
             <button type="button" key={p.slug} className="journal-list-item" onClick={() => nav(`/journal/${p.slug}`)}>
-              <div className="journal-list-image"><img src={p.image} alt={p.title} /></div>
+              <div className="journal-list-image"><img src={p.image} alt={p.title} loading="lazy" decoding="async" /></div>
               <div className="journal-list-copy">
                 <h2>{p.title}</h2>
                 <p>{p.excerpt}</p>

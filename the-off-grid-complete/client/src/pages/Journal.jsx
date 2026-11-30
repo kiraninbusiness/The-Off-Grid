@@ -29,7 +29,7 @@ export default function Journal() {
       <section className="journal-list">
         {JOURNAL_POSTS.map((post) => (
           <button type="button" key={post.slug} className="journal-list-item" onClick={() => nav(`/journal/${post.slug}`)}>
-            <div className="journal-list-image"><img src={post.image} alt={post.title} /></div>
+            <div className="journal-list-image"><img src={post.image} alt={post.title} loading="lazy" decoding="async" /></div>
             <div className="journal-list-copy">
               <span>{new Date(post.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
               <h2>{post.title}</h2>

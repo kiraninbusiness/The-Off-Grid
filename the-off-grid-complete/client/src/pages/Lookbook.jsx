@@ -44,7 +44,7 @@ export default function Lookbook({ products = PRODUCTS }) {
 
       {EDITORIALS.map((story, i) => (
         <section className={`lookbook-story ${i % 2 ? "reverse" : ""}`} key={story.title}>
-          <div className="lookbook-story-image"><img src={story.image} alt={story.title} /></div>
+          <div className="lookbook-story-image"><img src={story.image} alt={story.title} loading="lazy" decoding="async" /></div>
           <div className="lookbook-story-copy">
             <span>{story.tag}</span>
             <h2>{story.title}</h2>

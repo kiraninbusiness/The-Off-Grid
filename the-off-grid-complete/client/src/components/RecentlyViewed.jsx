@@ -30,7 +30,7 @@ export default function RecentlyViewed({ current, products = [] }) {
   <div className="related-products-head"><span>THE OFF GRID / HISTORY</span><h2>RECENTLY <em>VIEWED.</em></h2></div>
   <div className="related-products-grid">
    {items.map(p => <Link className="related-card" to={productUrl(p)} key={p.id}>
-    <div className="related-card-image"><img src={p.image} alt={p.name} /></div>
+    <div className="related-card-image"><img src={p.image} alt={p.name} loading="lazy" decoding="async" /></div>
     <div className="related-card-info"><h4>{p.name}</h4><div className="related-card-price"><strong>{money(p.price)}</strong>{p.old_price && <del>{money(p.old_price)}</del>}</div></div>
    </Link>)}
   </div>

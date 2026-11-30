@@ -315,7 +315,7 @@ export default function App() {
         </Reveal>
       </div>
       <Reveal className="vx-hero-side left" delay={700}>
-        <div className="vx-avatars" aria-hidden="true">{[products[0], products[1], products[2]].map((p, i) => p && <img key={i} src={p.image} alt="" />)}</div>
+        <div className="vx-avatars" aria-hidden="true">{[products[0], products[1], products[2]].map((p, i) => p && <img key={i} src={p.image} alt="" loading="lazy" decoding="async" />)}</div>
         <p>Stay sharp without compromising your range of motion. Streetwear built to move with you — from first light to last call.</p>
       </Reveal>
       <div className="vx-hero-model vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="The Off Grid streetwear collection" /></div>

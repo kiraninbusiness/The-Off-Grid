@@ -102,7 +102,7 @@ export default function CartDrawer({ open, onClose, cart, setCart, user }) {
           ) : (
             cart.map((item, index) => (
               <div className="cart-drawer-item" key={`${item.id}-${item.selectedSize || ""}-${item.selectedColor || ""}`}>
-                <img src={item.image} alt={item.name} />
+                <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
                 <div>
                   <strong>{item.name}</strong>
                   {Number(item.stock ?? 99) <= 0 && <span className="cart-drawer-variant" role="alert">OUT OF STOCK</span>}
