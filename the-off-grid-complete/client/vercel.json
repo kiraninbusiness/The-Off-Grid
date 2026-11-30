@@ -1,8 +1,7 @@
 {
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/product/:id", "destination": "/api/product?id=:id" },
+    { "source": "/product/:id/:slug", "destination": "/api/product?id=:id" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
