@@ -65,7 +65,7 @@ export default function TrackOrder({ orders = [] }) {
             </div>
             <span className={`order-status ${order.status}`}>
               {order.status === "cancelled" ? <XCircle size={15} /> : <Clock3 size={15} />}
-              {String(order.status || "pending").toUpperCase()}
+              {String(order.status || "pending").replace(/_/g, " ").toUpperCase()}
             </span>
           </div>
 

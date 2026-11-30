@@ -7,7 +7,7 @@ const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 function StatusIcon({ status }) {
   if (status === "delivered") return <CheckCircle2 size={15} />;
-  if (status === "shipped") return <Truck size={15} />;
+  if (status === "shipped" || status === "out_for_delivery") return <Truck size={15} />;
   if (status === "processing") return <Package size={15} />;
   if (status === "cancelled") return <XCircle size={15} />;
   return <Clock3 size={15} />;
@@ -248,7 +248,7 @@ export default function Orders({ orders = [], onCancel, loading = false, onRefre
 
                 <span className={`order-status ${order.status}`}>
                   <StatusIcon status={order.status} />
-                  {String(order.status || "pending").toUpperCase()}
+                  {String(order.status || "pending").replace(/_/g, " ").toUpperCase()}
                 </span>
 
                 {existingReturn && (

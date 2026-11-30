@@ -116,6 +116,7 @@ function OrderProgress({ status }) {
     ["pending", "Placed"],
     ["processing", "Processing"],
     ["shipped", "Shipped"],
+    ["out_for_delivery", "Out for delivery"],
     ["delivered", "Delivered"]
   ];
 
@@ -2083,6 +2084,13 @@ export default function Admin({ user }) {
               Shipped
             </option>
 
+
+            <option value="out_for_delivery">
+
+              Out for delivery
+
+            </option>
+
             <option value="delivered">
               Delivered
             </option>
@@ -2342,6 +2350,13 @@ export default function Admin({ user }) {
 
                       <option value="shipped">
                         Shipped
+                      </option>
+
+
+                      <option value="out_for_delivery">
+
+                        Out for delivery
+
                       </option>
 
                       <option value="delivered">
