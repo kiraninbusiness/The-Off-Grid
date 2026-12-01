@@ -4,6 +4,7 @@ import { api } from "../api";
 import AppHealth from "./AppHealth";
 import AdminBanners from "./AdminBanners";
 import AdminLooks from "./AdminLooks";
+import AdminQA from "./AdminQA";
 import AdminCommunity from "./AdminCommunity";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -424,6 +425,9 @@ export default function AdminExtras({ user }) {
         <button type="button" className={tab === "community" ? "active" : ""} onClick={() => setTab("community")}>
           COMMUNITY
         </button>
+        <button type="button" className={tab === "qa" ? "active" : ""} onClick={() => setTab("qa")}>
+          Q&amp;A
+        </button>
       </div>
 
       {tab === "payments" && (
@@ -754,6 +758,7 @@ export default function AdminExtras({ user }) {
       {tab === "banners" && <AdminBanners />}
       {tab === "looks" && <AdminLooks />}
       {tab === "community" && <AdminCommunity />}
+      {tab === "qa" && <AdminQA />}
 
       {tab === "app" && (
         <div className="admin-product-list">
