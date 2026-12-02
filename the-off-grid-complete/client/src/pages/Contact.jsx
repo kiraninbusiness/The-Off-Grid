@@ -32,7 +32,7 @@ export default function Contact({ user }) {
     }
   };
 
-  const whatsappNumber = (import.meta.env.VITE_WHATSAPP_NUMBER || "911234567890").replace(/\D/g, "");
+  const whatsappNumber = String(import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, "");
 
   return (
     <div className="page info-page contact-page">
@@ -44,9 +44,11 @@ export default function Contact({ user }) {
       <div className="contact-grid">
         <div className="contact-details">
           <div><Mail size={18} /><div><span>EMAIL US</span><strong>support@theoffgrid.in</strong></div></div>
-          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">
-            <MessageCircle size={18} /><div><span>WHATSAPP</span><strong>Chat with us directly</strong></div>
-          </a>
+          {whatsappNumber && (
+            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">
+              <MessageCircle size={18} /><div><span>WHATSAPP</span><strong>Chat with us directly</strong></div>
+            </a>
+          )}
         </div>
 
         <form className="login-form contact-form" onSubmit={submit}>
