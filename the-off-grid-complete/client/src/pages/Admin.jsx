@@ -240,6 +240,7 @@ export default function Admin({ user }) {
     usage_limit: "",
     expires_at: "",
     is_public: false,
+    app_only: false,
     min_tier: ""
   };
 
@@ -552,6 +553,7 @@ export default function Admin({ user }) {
               : Number(couponForm.usage_limit),
           expires_at: couponForm.expires_at || null,
           is_public: !!couponForm.is_public,
+          app_only: !!couponForm.app_only,
           min_tier: couponForm.min_tier || null
         })
       });
@@ -625,6 +627,18 @@ export default function Admin({ user }) {
       await api(`/coupons/${coupon.id}`, {
         method: "PATCH",
         body: JSON.stringify({ is_public: !coupon.is_public })
+      });
+      await load();
+    } catch (e) {
+      setCouponErr(e?.message || "Unable to update coupon.");
+    }
+  }
+
+  async function toggleCouponAppOnly(coupon) {
+    try {
+      await api(`/coupons/${coupon.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ app_only: !coupon.app_only })
       });
       await load();
     } catch (e) {
@@ -2537,6 +2551,17 @@ export default function Admin({ user }) {
                 SHOW TO CUSTOMERS IN THE APP
               </label>
 
+              <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  type="checkbox"
+                  checked={!!couponForm.app_only}
+                  onChange={(e) =>
+                    setCouponForm((c) => ({ ...c, app_only: e.target.checked }))
+                  }
+                />
+                APP ONLY (CANNOT BE USED ON THE WEBSITE)
+              </label>
+
               <label style={{ display: "grid", gap: 4 }}>
                 MEMBERS ONLY (OPTIONAL)
                 <select
@@ -2638,6 +2663,10 @@ export default function Admin({ user }) {
                     onClick={() => toggleCouponVisibility(c)}
                   >
                     {c.is_public ? "Hide from app" : "Show in app"}
+                  </button>
+
+                  <button type="button" onClick={() => toggleCouponAppOnly(c)}>
+                    {c.app_only ? "App only: ON" : "App only: off"}
                   </button>
 
                   <button type="button" onClick={() => setCouponTier(c)}>
