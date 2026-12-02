@@ -42,6 +42,20 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
   const [method, setMethod] = useState("COD");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [otpNeeded, setOtpNeeded] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpMsg, setOtpMsg] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+  const sendCodOtp = async (phone) => {
+    if (otpSending) return;
+    setOtpSending(true); setOtpMsg("");
+    try {
+      await api("/orders/cod-otp/request", { method: "POST", body: JSON.stringify({ phone }) });
+      setOtpSent(true); setOtpMsg(`We texted a 6-digit code to ${phone}.`);
+    } catch (err) { setOtpMsg(err.message || "Could not send the code. Try again."); }
+    finally { setOtpSending(false); }
+  };
   const [cartSyncError, setCartSyncError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [coupon, setCoupon] = useState(null);
@@ -282,6 +296,7 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
         coupon_code: coupon?.code || "",
         redeem_points: pointsDiscount,
         gift_card_code: giftCard?.code || "",
+        ...(otpCode.trim() ? { codOtp: otpCode.trim() } : {}),
       }),
     });
 
@@ -455,7 +470,11 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
         await placeOnlineOrder();
       }
     } catch (err) {
-      setError(err.message || "Could not place your order.");
+      if (err.status === 428) {
+        setOtpNeeded(true);
+        if (otpCode.trim()) setOtpMsg(err.message || "That code is not correct.");
+        else sendCodOtp(String(shippingPayload.phone || "").replace(/\D/g, "").slice(-10));
+      } else setError(err.message || "Could not place your order.");
     } finally {
       setLoading(false);
     }
@@ -645,6 +664,16 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
                 {giftCardDiscount > 0 && <span>GIFT CARD <b>-{money(giftCardDiscount)}</b></span>}
                 <strong>TOTAL <b>{money(grand)}</b></strong>
               </div>
+
+              {otpNeeded && method === "COD" && (
+                <div className="cod-otp" role="group" aria-label="Confirm your phone number">
+                  <strong>CONFIRM YOUR PHONE</strong>
+                  <p>For your first Cash on Delivery order we confirm your number with a quick code.</p>
+                  <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otpCode} onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" aria-label="Cash on delivery confirmation code" />
+                  {otpMsg && <small role="status">{otpMsg}</small>}
+                  <button type="button" className="text-button" disabled={otpSending} onClick={() => sendCodOtp(String(shippingPayload.phone || "").replace(/\D/g, "").slice(-10))}>{otpSending ? "SENDING..." : otpSent ? "RESEND CODE" : "SEND CODE"}</button>
+                </div>
+              )}
 
               <button form="checkout-form" className="orange-btn checkout-submit" disabled={loading || !cart.length || cart.some((item) => Number(item.stock ?? 99) < Number(item.qty || 1) || Number(item.stock ?? 99) <= 0)}>
                 {loading ? (method === "ONLINE" ? "OPENING PAYMENT..." : "PLACING ORDER...") : method === "ONLINE" ? `PAY ${money(grand)}` : "PLACE ORDER — COD"}

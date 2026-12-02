@@ -26,7 +26,7 @@ export async function api(path, options = {}) {
   if (res.status === 401 && token) {
     handleUnauthorized();
   }
-  if (!res.ok) { const err = new Error(data.message || "Request failed"); err.data = data; throw err; }
+  if (!res.ok) { const err = new Error(data.message || "Request failed"); err.data = data; err.status = res.status; throw err; }
   return data;
 }
 

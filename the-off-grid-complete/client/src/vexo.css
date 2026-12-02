@@ -314,3 +314,9 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .cart-drawer{background:#f1f3f4;color:var(--ink)}
 .cart-drawer button{color:inherit}
 .cart-drawer-checkout,.product-detail-add,.checkout-submit{background:#0d0d0d;color:#fff;border-radius:999px}
+
+/* COD phone confirmation */
+.cod-otp{margin:14px 0;padding:16px;border:1px solid #D5D9DC;border-radius:20px;background:#F4F5F6;display:grid;gap:8px}
+.cod-otp strong{font-size:12px;letter-spacing:.12em;color:#0D0D0D}
+.cod-otp p,.cod-otp small{margin:0;font-size:12px;color:#59626A}
+.cod-otp input{padding:12px 14px;border:1px solid #D5D9DC;border-radius:14px;background:#E9EBED;color:#0D0D0D;font-size:14px;letter-spacing:.3em}
