@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal, X, ChevronDown, Search, Sparkles } from "lucide-react";
 import ProductCard from "./ProductCard";
+import { fuzzyMatches } from "../lib/fuzzy";
 
 const SORTS = ["FEATURED", "PRICE LOW", "PRICE HIGH", "NEWEST", "SALE", "BESTSELLERS"];
 const PRICES = ["ALL", "UNDER 1500", "1500-2500", "2500-3500", "3500+"];
@@ -76,7 +77,7 @@ export default function ProductDiscovery({ products = [], add, wishlist = [], to
       if (query) {
         const haystack = [p.name, p.category, p.gender, p.color, ...(Array.isArray(p.colors) ? p.colors : []), p.fit, p.description, p.material, ...(Array.isArray(p.details) ? p.details : [])].filter(Boolean).join(" ").toLowerCase();
         const tokens = query.split(/\s+/).filter(Boolean);
-        if (!tokens.every((token) => haystack.includes(token))) return false;
+        if (!tokens.every((token) => haystack.includes(token)) && !fuzzyMatches(haystack, query)) return false;
       }
       return true;
     });
