@@ -5,6 +5,7 @@ import AppHealth from "./AppHealth";
 import AdminBanners from "./AdminBanners";
 import AdminLooks from "./AdminLooks";
 import AdminQA from "./AdminQA";
+import AdminBulkImport from "./AdminBulkImport";
 import AdminCommunity from "./AdminCommunity";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -428,6 +429,9 @@ export default function AdminExtras({ user }) {
         <button type="button" className={tab === "qa" ? "active" : ""} onClick={() => setTab("qa")}>
           Q&amp;A
         </button>
+        <button type="button" className={tab === "import" ? "active" : ""} onClick={() => setTab("import")}>
+          Import
+        </button>
       </div>
 
       {tab === "payments" && (
@@ -759,6 +763,7 @@ export default function AdminExtras({ user }) {
       {tab === "looks" && <AdminLooks />}
       {tab === "community" && <AdminCommunity />}
       {tab === "qa" && <AdminQA />}
+      {tab === "import" && <AdminBulkImport />}
 
       {tab === "app" && (
         <div className="admin-product-list">
