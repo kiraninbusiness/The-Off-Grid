@@ -1,3 +1,4 @@
+import StaffDesk from "../components/StaffDesk";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Package,
@@ -309,6 +310,8 @@ export default function Admin({ user }) {
   /* ================================
      ACCESS CONTROL
   ================================ */
+
+  if (user?.role === "support" || user?.role === "warehouse") return <StaffDesk user={user} />;
 
   if (user?.role !== "admin") {
     return (
