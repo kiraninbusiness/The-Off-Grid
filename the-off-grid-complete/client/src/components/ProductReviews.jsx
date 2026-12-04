@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Star, CheckCircle2, ImagePlus, X } from "lucide-react";
+import { Star, CheckCircle2, ImagePlus, X, ThumbsUp } from "lucide-react";
 import { api, apiUpload } from "../api";
 
 export default function ProductReviews({ productId, user }) {
@@ -12,6 +12,8 @@ export default function ProductReviews({ productId, user }) {
   const [posting,setPosting]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const [sort,setSort]=useState("helpful");
+  const [voteMsg,setVoteMsg]=useState("");
   const requestId=useRef(0);
   const previews=useMemo(()=>files.map(file=>({file,url:URL.createObjectURL(file)})),[files]);
   useEffect(()=>()=>previews.forEach(item=>URL.revokeObjectURL(item.url)),[previews]);
@@ -20,7 +22,7 @@ export default function ProductReviews({ productId, user }) {
     const request=++requestId.current;
     setLoading(true);
     try{
-      const data=await api(`/reviews/${productId}`);
+      const data=await api(`/reviews/${productId}?sort=${sort}`);
       if(request!==requestId.current)return;
       setReviews(Array.isArray(data.reviews)?data.reviews:[]);
       setSummary(data.summary||{count:0,average:0});
@@ -28,7 +30,15 @@ export default function ProductReviews({ productId, user }) {
     }catch(err){if(request===requestId.current)setError(err.message||"Unable to load reviews");}
     finally{if(request===requestId.current)setLoading(false);}
   };
-  useEffect(()=>{loadReviews();return ()=>{requestId.current++;};},[productId]);
+  useEffect(()=>{loadReviews();return ()=>{requestId.current++;};},[productId,sort,user?.id]);
+  const vote=async(review)=>{
+    if(!user){setVoteMsg("Sign in to mark reviews helpful.");return;}
+    setVoteMsg("");
+    const flip=(on,n)=>setReviews(cur=>cur.map(r=>r.id===review.id?{...r,viewer_voted:on,helpful_count:n}:r));
+    flip(!review.viewer_voted,Math.max(0,(review.helpful_count||0)+(review.viewer_voted?-1:1)));
+    try{const res=await api(`/reviews/${review.id}/helpful`,{method:"POST"});flip(res.voted,res.helpful_count);}
+    catch(err){flip(!!review.viewer_voted,review.helpful_count||0);setVoteMsg(err.message||"Could not save your vote.");}
+  };
 
   const chooseFiles=(event)=>{
     const selected=Array.from(event.target.files||[]);
@@ -69,11 +79,14 @@ export default function ProductReviews({ productId, user }) {
       {error&&<p className="notify-me-error" role="alert">{error}</p>}{message&&<p className="notify-me-success" role="status">{message}</p>}
       <button className="orange-btn" disabled={posting}>{posting?"UPLOADING & POSTING...":"POST REVIEW"}</button>
     </form>:<div className="review-login-note"><p>Sign in to share your fit, feel and quality experience.</p>{error&&<p className="notify-me-error">{error}</p>}</div>}
+    {summary.count>1&&<div className="review-sort"><label>SORT BY <select value={sort} onChange={e=>setSort(e.target.value)}><option value="helpful">MOST HELPFUL</option><option value="newest">NEWEST</option><option value="highest">HIGHEST RATED</option><option value="lowest">LOWEST RATED</option></select></label></div>}
+    {voteMsg&&<p className="notify-me-error" role="alert">{voteMsg}</p>}
     {loading?<div className="review-list"><p>LOADING REVIEWS...</p></div>:reviews.length?<div className="review-list">{reviews.map(review=><article key={review.id}>
       <div className="stars">{[1,2,3,4,5].map(n=><Star key={n} size={14} fill={n<=review.rating?"currentColor":"none"}/>)}</div>
       <strong>{review.user_name||"OFF GRID CUSTOMER"}</strong>{review.verified_purchase&&<small className="verified-review"><CheckCircle2 size={12}/> VERIFIED PURCHASE</small>}
       <small>{review.created_at?new Date(review.created_at).toLocaleDateString("en-IN"):""}</small><p>{review.comment}</p>
       {Array.isArray(review.photos)&&review.photos.length>0&&<div className="review-approved-photos">{review.photos.map((url,i)=><a href={url} target="_blank" rel="noreferrer" key={url}><img src={url} alt={`Customer review photo ${i+1}`} loading="lazy"/></a>)}</div>}
+      <button type="button" className={`review-helpful${review.viewer_voted?" on":""}`} aria-pressed={!!review.viewer_voted} onClick={()=>vote(review)}><ThumbsUp size={13}/> HELPFUL{review.helpful_count>0?` (${review.helpful_count})`:""}</button>
     </article>)}</div>:<div className="empty-review-state"><p>NO REVIEWS YET. BE THE FIRST TO SHARE YOUR EXPERIENCE.</p></div>}
   </section>;
 }

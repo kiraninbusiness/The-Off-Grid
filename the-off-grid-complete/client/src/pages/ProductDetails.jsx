@@ -6,6 +6,7 @@ import DropCountdownBox from "../components/DropCountdownBox";
 import SizeGuideModal from "../components/SizeGuideModal";
 import SizeFinderModal from "../components/SizeFinderModal";
 import ProductReviews from "../components/ProductReviews";
+import ProductQA from "../components/ProductQA";
 import RelatedProducts from "../components/RelatedProducts";
 import RecentlyViewed,{trackRecentlyViewed} from "../components/RecentlyViewed";
 import DeliveryCheck from "../components/DeliveryCheck";
@@ -117,7 +118,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
   </main>
   <section className="product-details-extra product-story-grid"><div><span>THE OFF GRID / DETAILS</span><h2>BUILT FOR<br/><em>REPEAT WEAR.</em></h2></div><div><p>{product.description}</p><div className="product-detail-points">{(product.details||[]).map(x=><div key={x}>✓ {x}</div>)}</div><p><strong>MATERIAL</strong><br/>{product.material||"Premium fabric selected for everyday wear."}</p></div></section>
   <CompleteTheLook current={{...product,selectedSize:size,selectedColor:color}} products={products} selectedSize={size}/>
-  <ProductReviews productId={product.id} user={user}/><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><div className="product-details-bottom"><button onClick={()=>nav("/")}>← CONTINUE SHOPPING</button></div>
+  <ProductQA productId={product.id} user={user}/><ProductReviews productId={product.id} user={user}/><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><div className="product-details-bottom"><button onClick={()=>nav("/")}>← CONTINUE SHOPPING</button></div>
   {guide&&<SizeGuideModal onClose={()=>setGuide(false)} product={product}/>} {finder&&<SizeFinderModal onClose={()=>setFinder(false)} sizes={sizes} onSelect={s=>{setSize(s);setFinder(false)}}/>} {zoom&&<div className="product-zoom-overlay" onClick={e=>e.target===e.currentTarget&&setZoom(false)}><button onClick={()=>setZoom(false)}>CLOSE ×</button><img src={images[imageIndex]} alt={product.name}/></div>}
  </div>;
 }
