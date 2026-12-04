@@ -68,7 +68,31 @@ export function trackPurchase(order) {
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
     const value = money(order.total);
-    window.gtag?.("event", "purchase", { transaction_id: String(order.id), currency: "INR", value });
+    const items = Array.isArray(order.items) ? order.items.map((i) => itemOf({ id: i.product_id ?? i.id, name: i.name, price: i.price }, i.quantity)) : undefined;
+    window.gtag?.("event", "purchase", { transaction_id: String(order.id), currency: "INR", value, ...(items ? { items } : {}) });
     window.fbq?.("track", "Purchase", { value, currency: "INR" });
+  } catch { /* ignore */ }
+}
+
+export function trackAddToWishlist(id) {
+  try {
+    window.gtag?.("event", "add_to_wishlist", { currency: "INR", items: [{ item_id: String(id) }] });
+    window.fbq?.("track", "AddToWishlist", { content_ids: [String(id)], content_type: "product" });
+  } catch { /* ignore */ }
+}
+
+export function trackSearch(term) {
+  try {
+    const q = String(term || "").trim().slice(0, 100);
+    if (!q) return;
+    window.gtag?.("event", "search", { search_term: q });
+    window.fbq?.("track", "Search", { search_string: q });
+  } catch { /* ignore */ }
+}
+
+export function trackSignUp(method = "email") {
+  try {
+    window.gtag?.("event", "sign_up", { method });
+    window.fbq?.("track", "CompleteRegistration", { status: true });
   } catch { /* ignore */ }
 }

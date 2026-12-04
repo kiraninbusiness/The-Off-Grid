@@ -28,7 +28,7 @@ import PRODUCTS from "./data/products.js";
 import "./styles.css";
 import "./search-autocomplete.css";
 import "./vexo.css";
-import { initTracking, pageView, trackAddToCart } from "./lib/tracking";
+import { initTracking, pageView, trackAddToCart, trackAddToWishlist, trackSearch } from "./lib/tracking";
 import { productUrl } from "./utils/productUrl";
 
 export default function App() {
@@ -81,7 +81,7 @@ export default function App() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [searchText, setSearchText] = useState("");
   const [recentSearches, setRecentSearches] = useState(() => { try { const v = JSON.parse(localStorage.getItem("offgrid_recent_searches") || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 6) : []; } catch { return []; } });
-  const rememberSearch = (q) => setRecentSearches((cur) => { const next = [q, ...cur.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6); try { localStorage.setItem("offgrid_recent_searches", JSON.stringify(next)); } catch {} return next; });
+  const rememberSearch = (q) => { trackSearch(q); setRecentSearches((cur) => { const next = [q, ...cur.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6); try { localStorage.setItem("offgrid_recent_searches", JSON.stringify(next)); } catch {} return next; }); };
   const clearRecentSearches = () => { setRecentSearches([]); try { localStorage.removeItem("offgrid_recent_searches"); } catch {} };
   const [cart, setCart] = useState(() => { try { return dedupeCart(JSON.parse(localStorage.getItem("offgrid_cart")) || []); } catch { return []; } });
   const [wishlist, setWishlist] = useState(() => { try { return JSON.parse(localStorage.getItem("offgrid_wishlist")) || []; } catch { return []; } });
@@ -271,7 +271,7 @@ export default function App() {
     }
     setCartOpen(true);
   };
-  const toggleWishlist = (id) => { const liked = wishlist.some((item) => String(item) === String(id)); setWishlist((current) => liked ? current.filter((item) => String(item) !== String(id)) : [...current, id]); if (user?.id) { api(`/cart/wishlist/${id}`, { method: liked ? "DELETE" : "PUT" }).catch(() => {}); } };
+  const toggleWishlist = (id) => { const liked = wishlist.some((item) => String(item) === String(id)); if (!liked) trackAddToWishlist(id); setWishlist((current) => liked ? current.filter((item) => String(item) !== String(id)) : [...current, id]); if (user?.id) { api(`/cart/wishlist/${id}`, { method: liked ? "DELETE" : "PUT" }).catch(() => {}); } };
   const handleNewsletterSubmit = async (e) => { e.preventDefault(); const email = newsletterEmail.trim(); if (!email) return; setNewsletterStatus("loading"); try { await api("/newsletter", { method: "POST", body: JSON.stringify({ email }) }); setNewsletterStatus("success"); setNewsletterEmail(""); } catch { setNewsletterStatus("error"); } };
   const scroll = (id) => { setMenu(false); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
 

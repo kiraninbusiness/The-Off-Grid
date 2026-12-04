@@ -1,3 +1,4 @@
+import { trackSignUp } from "../lib/tracking";
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {useNavigate} from "react-router-dom";
 import {api} from "../api";
@@ -26,7 +27,7 @@ export default function Account({user,setUser,orders=[],onAuthenticated=()=>{}})
  const persist=(u,token)=>{localStorage.setItem("offgrid_user",JSON.stringify(u));if(token)localStorage.setItem("offgrid_token",token);setUser(u);setProfile(p=>({...p,...u}))};
  const login=async e=>{e.preventDefault();setBusy(true);setErr("");try{const r=await api("/auth/login",{method:"POST",body:JSON.stringify({email:f.email.trim(),password:f.password})});if(r.requires_2fa){setPreToken(r.pre_token);setNeeds2fa(true)}else{persist(r.user,r.token);onAuthenticated();setMode("profile")}}catch(e){setErr(e.message||"Login failed")}finally{setBusy(false)}};
  const verify2fa=async e=>{e.preventDefault();setBusy(true);setErr("");try{const r=await api("/auth/2fa/verify-login",{method:"POST",body:JSON.stringify({pre_token:preToken,code:totpCode})});persist(r.user,r.token);onAuthenticated();setNeeds2fa(false);setMode("profile")}catch(e){setErr(e.message||"Invalid code")}finally{setBusy(false)}};
- const register=async e=>{e.preventDefault();setBusy(true);setErr("");try{const r=await api("/auth/register",{method:"POST",body:JSON.stringify({name:f.name.trim(),email:f.email.trim(),password:f.password,referral_code:f.referral_code||undefined})});persist(r.user,r.token);onAuthenticated();setMode("profile")}catch(e){setErr(e.message||"Registration failed")}finally{setBusy(false)}};
+ const register=async e=>{e.preventDefault();setBusy(true);setErr("");try{const r=await api("/auth/register",{method:"POST",body:JSON.stringify({name:f.name.trim(),email:f.email.trim(),password:f.password,referral_code:f.referral_code||undefined})});persist(r.user,r.token);trackSignUp("email");onAuthenticated();setMode("profile")}catch(e){setErr(e.message||"Registration failed")}finally{setBusy(false)}};
  const googleDivRef=useRef(null);
  const clientId=import.meta.env.VITE_GOOGLE_CLIENT_ID;
  const handleGoogleCredential=async(response)=>{setBusy(true);setErr("");try{const r=await api("/auth/google",{method:"POST",body:JSON.stringify({credential:response.credential})});persist(r.user,r.token);onAuthenticated();setMode("profile")}catch(e){setErr(e.message||"Google sign-in failed")}finally{setBusy(false)}};
