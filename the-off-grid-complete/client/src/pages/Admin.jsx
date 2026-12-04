@@ -602,6 +602,27 @@ export default function Admin({ user }) {
     }
   }
 
+  async function setLaunchTime(product) {
+    const current = product.launch_at ? new Date(product.launch_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "not scheduled";
+    const answer = window.prompt(`Launch time in Indian time, as YYYY-MM-DD HH:MM (24-hour), e.g. 2026-12-20 18:00.\nCurrently: ${current}.\nLeave empty to launch now / remove the schedule.`, "");
+    if (answer === null) return;
+    const text = answer.trim();
+    let launch_at = null;
+    if (text) {
+      const m = text.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/);
+      const d = m ? new Date(`${m[1]}T${m[2].padStart(2, "0")}:${m[3]}:00+05:30`) : null;
+      if (!d || !Number.isFinite(d.getTime())) { window.alert("Use the format YYYY-MM-DD HH:MM, for example 2026-12-20 18:00."); return; }
+      if (d.getTime() < Date.now()) { window.alert("That time is in the past."); return; }
+      launch_at = d.toISOString();
+    }
+    try {
+      await api(`/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ launch_at }) });
+      await load();
+    } catch (e) {
+      window.alert(e?.message || "Could not update the launch time.");
+    }
+  }
+
   async function setEarlyAccess(product) {
     const tierAnswer = window.prompt("Early access for which members? Type silver, gold or black (that level and above). Leave empty to remove early access.", product.early_access_tier || "gold");
     if (tierAnswer === null) return;
@@ -1981,6 +2002,10 @@ export default function Admin({ user }) {
                               size={15}
                             />
                             Edit
+                          </button>
+
+                          <button type="button" onClick={() => setLaunchTime(p)}>
+                            {p.launch_at && new Date(p.launch_at).getTime() > Date.now() ? `Drops ${new Date(p.launch_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : "Schedule drop…"}
                           </button>
 
                           <button type="button" onClick={() => setEarlyAccess(p)}>
