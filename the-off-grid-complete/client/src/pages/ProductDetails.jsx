@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from "react";
 import {trackViewItem} from "../lib/tracking";
 import {Link,useNavigate} from "react-router-dom";
 import {ArrowLeft,Heart,ShoppingBag,Truck,ShieldCheck,RotateCcw,Minus,Plus,Bell,ZoomIn,Check,ChevronLeft,ChevronRight,Ruler,Share2,Copy} from "lucide-react";
+import SpinViewer from "../components/SpinViewer";
 import DropCountdownBox from "../components/DropCountdownBox";
 import SizeGuideModal from "../components/SizeGuideModal";
 import SizeFinderModal from "../components/SizeFinderModal";
@@ -100,6 +101,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
   <main className="product-details-main product-details-premium">
    <div className="product-gallery">
     <div className="product-gallery-thumbs">{images.map((src,i)=><button key={src+i} className={i===imageIndex?"active":""} onClick={()=>setImageIndex(i)}><img src={src} alt={`${product.name} view ${i+1}`}/></button>)}{product.video&&<button className={imageIndex==="video"?"active":""} onClick={()=>setImageIndex("video")}><span className="video-thumb-badge">▶</span></button>}</div>
+    <SpinViewer frames={product.spin_images}/>
     {imageIndex==="video"&&product.video?<div className="product-details-image product-gallery-main product-gallery-video"><video src={product.video} controls autoPlay muted loop playsInline/></div>:
     <div className="product-details-image product-gallery-main" onTouchStart={e=>{touchStartX.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{const end=e.changedTouches[0]?.clientX;const delta=touchStartX.current==null?0:end-touchStartX.current;if(Math.abs(delta)>45)(delta<0?next():prev)();touchStartX.current=null}}><img src={images[imageIndex]} alt={product.name} onClick={()=>setZoom(true)}/><button className="gallery-zoom" onClick={()=>setZoom(true)}><ZoomIn size={15}/> ZOOM</button><button className="gallery-arrow gallery-prev" onClick={prev} aria-label="Previous image"><ChevronLeft/></button><button className="gallery-arrow gallery-next" onClick={next} aria-label="Next image"><ChevronRight/></button><div className="product-details-image-badge">{discount>0&&<span>-{discount}%</span>}<span>{product.condition}</span></div></div>}
    </div>
