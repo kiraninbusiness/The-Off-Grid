@@ -3,6 +3,20 @@ import React,{useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import {Heart,ShoppingBag,Eye,X,Check,ArrowRight,ChevronRight} from "lucide-react";
 const money=v=>`₹${Number(v||0).toLocaleString("en-IN")}`;
+// 3D hover tilt for mouse users: the card leans toward the pointer and settles back on leave.
+function tiltMove(e) {
+  if (e.pointerType !== "mouse") return;
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  e.currentTarget.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+  e.currentTarget.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
+}
+function tiltReset(e) {
+  e.currentTarget.style.setProperty("--ry", "0deg");
+  e.currentTarget.style.setProperty("--rx", "0deg");
+}
+
 export default function ProductCard({p,add,wish=[],toggle}){
  const [added,setAdded]=useState(false),[quickView,setQuickView]=useState(false);
  if(!p)return null;
@@ -10,7 +24,7 @@ export default function ProductCard({p,add,wish=[],toggle}){
  const discount=p.old_price&&p.price?Math.round((Number(p.old_price)-Number(p.price))/Number(p.old_price)*100):0;
  const images=Array.isArray(p.images)&&p.images.length?p.images:[p.image];
  const requiresOptions=(Array.isArray(p.sizes)&&p.sizes.length>0)||Boolean(p.size)||Boolean(Array.isArray(p.variants)&&p.variants.length);const handleAdd=e=>{e.preventDefault();e.stopPropagation();if(!p.stock)return;if(requiresOptions){setQuickView(true);return}add?.(p);setAdded(true);setTimeout(()=>setAdded(false),1500)};
- return <><article className="product-card"><div className="product-image-wrap"><Link to={productUrl(p)} className="product-image product-card-image"><img src={images[0]} alt={p.name} loading="lazy"/>{images[1]&&<img className="product-hover-image" src={images[1]} alt="" aria-hidden="true" loading="lazy"/>}</Link><div className="product-badges">{discount>0&&<span className="badge sale">-{discount}%</span>}{!p.stock&&<span className="badge sold">SOLD OUT</span>}{p.condition==="BESTSELLER"&&<span className="badge bestseller">BESTSELLER</span>}</div><button className={`wishlist-button ${liked?"active":""}`} onClick={e=>{e.preventDefault();e.stopPropagation();toggle?.(p.id)}} aria-label="Toggle wishlist"><Heart size={18} fill={liked?"currentColor":"none"}/></button><button className="quick-view-button" onClick={e=>{e.preventDefault();e.stopPropagation();setQuickView(true)}}><Eye size={14}/> QUICK VIEW</button></div><div className="product-content"><div className="product-info"><div><div className="product-category">{p.category}{p.gender?` · ${p.gender}`:""}</div><h3><Link to={productUrl(p)}>{p.name}</Link></h3></div><div className="product-price"><strong>{money(p.price)}</strong>{p.old_price&&<del>{money(p.old_price)}</del>}</div></div>{p.colors?.length>0&&<div className="product-color-preview">{p.colors.slice(0,5).map(c=><span key={c} title={c} aria-label={c} style={{backgroundColor:String(c).toLowerCase()}}></span>)}<small>{p.colors.length} COLOURS</small></div>}<div className="product-meta">{p.fit&&<span>{p.fit}</span>}{p.size&&<span>{p.size}</span>}</div><button className={`product-add-button ${added?"added":""}`} disabled={!p.stock} onClick={handleAdd}>{added?<><Check size={15}/> ADDED</>:<><ShoppingBag size={15}/>{p.stock?(requiresOptions?"SELECT OPTIONS":"ADD TO BAG"):"SOLD OUT"}</>}</button></div></article>{quickView&&<QuickViewModal product={p} onClose={()=>setQuickView(false)} isWishlisted={liked} onAdd={add} onToggleWishlist={toggle}/>}</>;
+ return <><article className="product-card" onPointerMove={tiltMove} onPointerLeave={tiltReset}><div className="product-image-wrap"><Link to={productUrl(p)} className="product-image product-card-image"><img src={images[0]} alt={p.name} loading="lazy"/>{images[1]&&<img className="product-hover-image" src={images[1]} alt="" aria-hidden="true" loading="lazy"/>}</Link><div className="product-badges">{discount>0&&<span className="badge sale">-{discount}%</span>}{!p.stock&&<span className="badge sold">SOLD OUT</span>}{p.condition==="BESTSELLER"&&<span className="badge bestseller">BESTSELLER</span>}</div><button className={`wishlist-button ${liked?"active":""}`} onClick={e=>{e.preventDefault();e.stopPropagation();toggle?.(p.id)}} aria-label="Toggle wishlist"><Heart size={18} fill={liked?"currentColor":"none"}/></button><button className="quick-view-button" onClick={e=>{e.preventDefault();e.stopPropagation();setQuickView(true)}}><Eye size={14}/> QUICK VIEW</button></div><div className="product-content"><div className="product-info"><div><div className="product-category">{p.category}{p.gender?` · ${p.gender}`:""}</div><h3><Link to={productUrl(p)}>{p.name}</Link></h3></div><div className="product-price"><strong>{money(p.price)}</strong>{p.old_price&&<del>{money(p.old_price)}</del>}</div></div>{p.colors?.length>0&&<div className="product-color-preview">{p.colors.slice(0,5).map(c=><span key={c} title={c} aria-label={c} style={{backgroundColor:String(c).toLowerCase()}}></span>)}<small>{p.colors.length} COLOURS</small></div>}<div className="product-meta">{p.fit&&<span>{p.fit}</span>}{p.size&&<span>{p.size}</span>}</div><button className={`product-add-button ${added?"added":""}`} disabled={!p.stock} onClick={handleAdd}>{added?<><Check size={15}/> ADDED</>:<><ShoppingBag size={15}/>{p.stock?(requiresOptions?"SELECT OPTIONS":"ADD TO BAG"):"SOLD OUT"}</>}</button></div></article>{quickView&&<QuickViewModal product={p} onClose={()=>setQuickView(false)} isWishlisted={liked} onAdd={add} onToggleWishlist={toggle}/>}</>;
 }
 function QuickViewModal({product,onClose,isWishlisted,onAdd,onToggleWishlist}){
  const navigate=useNavigate();
