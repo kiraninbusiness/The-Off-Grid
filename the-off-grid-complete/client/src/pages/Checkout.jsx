@@ -62,6 +62,11 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
   const [couponStatus, setCouponStatus] = useState("idle");
   const [couponMsg, setCouponMsg] = useState("");
   const [couponSubtotal, setCouponSubtotal] = useState(null);
+  const [waOffer, setWaOffer] = useState(false);
+  const [waOptin, setWaOptin] = useState(false);
+  useEffect(() => {
+    api("/customer/preferences").then((p) => setWaOffer(!!p?.whatsapp_available && !p?.whatsapp_updates)).catch(() => {});
+  }, []);
   const [giftCardCode, setGiftCardCode] = useState("");
   const [giftCard, setGiftCard] = useState(null);
   const [giftCardStatus, setGiftCardStatus] = useState("idle");
@@ -296,6 +301,7 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
         coupon_code: coupon?.code || "",
         redeem_points: pointsDiscount,
         gift_card_code: giftCard?.code || "",
+        ...(waOffer && waOptin ? { whatsapp_optin: true } : {}),
         ...(otpCode.trim() ? { codOtp: otpCode.trim() } : {}),
       }),
     });
@@ -336,6 +342,7 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
         coupon_code: coupon?.code || "",
         redeem_points: pointsDiscount,
         gift_card_code: giftCard?.code || "",
+        ...(waOffer && waOptin ? { whatsapp_optin: true } : {}),
       }),
     });
 
@@ -664,6 +671,10 @@ export default function Checkout({ cart, setCart, user, onOrder }) {
                 {giftCardDiscount > 0 && <span>GIFT CARD <b>-{money(giftCardDiscount)}</b></span>}
                 <strong>TOTAL <b>{money(grand)}</b></strong>
               </div>
+
+              {waOffer && (
+                <label className="wa-optin"><input type="checkbox" checked={waOptin} onChange={(e) => setWaOptin(e.target.checked)} /> Send my order updates on WhatsApp</label>
+              )}
 
               {otpNeeded && method === "COD" && (
                 <div className="cod-otp" role="group" aria-label="Confirm your phone number">

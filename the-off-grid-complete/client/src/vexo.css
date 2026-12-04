@@ -333,3 +333,5 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .qa-answer-btn{margin-top:12px;background:none;border:none;padding:0;color:#0D0D0D;font-size:11px;letter-spacing:.12em;text-decoration:underline;cursor:pointer}.qa-empty{color:#59626A;font-size:12px;letter-spacing:.1em;margin:14px 0}
 
 .staff-desk .staff-search{width:100%;max-width:520px;margin:14px 0;padding:12px 14px;border:1px solid #0D0D0D;background:transparent;color:#0D0D0D}.staff-list{display:flex;flex-direction:column;gap:12px}.staff-card{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #D5D9DC;border-radius:14px}.staff-card small{color:#59626A}.staff-card button{align-self:flex-start}
+
+.wa-optin{display:flex;gap:8px;align-items:center;margin:14px 0;font-size:13px;color:#0D0D0D}
