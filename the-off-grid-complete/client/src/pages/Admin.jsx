@@ -238,6 +238,7 @@ export default function Admin({ user }) {
     min_order: "0",
     max_discount: "",
     usage_limit: "",
+    starts_at: "",
     expires_at: "",
     is_public: false,
     app_only: false,
@@ -551,6 +552,7 @@ export default function Admin({ user }) {
             couponForm.usage_limit === ""
               ? null
               : Number(couponForm.usage_limit),
+          starts_at: couponForm.starts_at || null,
           expires_at: couponForm.expires_at || null,
           is_public: !!couponForm.is_public,
           app_only: !!couponForm.app_only,
@@ -2552,6 +2554,20 @@ export default function Admin({ user }) {
               </label>
 
               <label>
+                STARTS ON (optional)
+                <input
+                  type="date"
+                  value={couponForm.starts_at}
+                  onChange={(e) =>
+                    setCouponForm((c) => ({
+                      ...c,
+                      starts_at: e.target.value
+                    }))
+                  }
+                />
+              </label>
+
+              <label>
                 EXPIRES ON (optional)
                 <input
                   type="date"
@@ -2670,6 +2686,8 @@ export default function Admin({ user }) {
                     ` · ${c.used_count}/${c.usage_limit} used`}
                   {!c.usage_limit &&
                     ` · used ${c.used_count}×`}
+                  {c.starts_at && new Date(c.starts_at) > new Date() &&
+                    ` · starts ${new Date(c.starts_at).toLocaleDateString("en-IN")}`}
                   {c.expires_at &&
                     ` · expires ${new Date(c.expires_at).toLocaleDateString("en-IN")}`}
                 </p>
