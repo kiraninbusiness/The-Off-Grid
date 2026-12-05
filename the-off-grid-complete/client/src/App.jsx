@@ -23,6 +23,7 @@ import Contact from "./pages/Contact";
 import Invoice from "./pages/Invoice";
 import CartDrawer from "./components/CartDrawer";
 import { Reveal, SplitHeading, ScrollShowcase, useRevealOnScroll, useSectionProgress } from "./components/Motion";
+import { HeroParticles, RepelText, useClickPhysics } from "./components/Effects";
 import { api } from "./api";
 import PRODUCTS from "./data/products.js";
 import "./styles.css";
@@ -37,8 +38,17 @@ function heroParallax(e) {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
   e.currentTarget.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  // Cursor reveal: the colour spotlight on the hero photo follows the pointer.
+  const m = e.currentTarget.querySelector(".vx-hero-model");
+  if (m) {
+    const mr = m.getBoundingClientRect();
+    m.style.setProperty("--mx", `${(((e.clientX - mr.left) / mr.width) * 100).toFixed(1)}%`);
+    m.style.setProperty("--my", `${(((e.clientY - mr.top) / mr.height) * 100).toFixed(1)}%`);
+    m.classList.add("cursor-live");
+  }
 }
 function heroParallaxReset(e) {
+  e.currentTarget.querySelector(".vx-hero-model")?.classList.remove("cursor-live");
   e.currentTarget.style.setProperty("--px", "0");
   e.currentTarget.style.setProperty("--py", "0");
 }
@@ -106,6 +116,7 @@ export default function App() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState("idle");
   const ghostRef = useRef(null);
+  useClickPhysics();
   useSectionProgress(ghostRef, { watch: location.pathname });
   useRevealOnScroll([location.pathname, products.length]);
 
@@ -323,6 +334,7 @@ export default function App() {
     {menu && <div className="mobile-menu"><button type="button" className="mobile-close" onClick={() => setMenu(false)} aria-label="Close menu"><X size={28} /></button><div className="mobile-logo"><small>THE</small><strong>OFF<em>GRID</em></strong></div><div className="mobile-links"><button type="button" onClick={() => { setMenu(false); scroll("shop"); }}>SHOP</button><button type="button" onClick={() => { setMenu(false); scroll("categories"); }}>CATEGORIES</button><button type="button" onClick={() => { setMenu(false); scroll("story"); }}>OUR STORY</button><button type="button" onClick={() => { setMenu(false); navigate("/journal"); }}>JOURNAL</button>{["admin", "support", "warehouse"].includes(user?.role) && <button type="button" onClick={() => { setMenu(false); navigate("/admin"); }}>ADMIN</button>}</div><p>NO RULES.<br />JUST STYLE.</p></div>}
     {searchOpen && <div className="search-overlay"><button type="button" className="search-close" onClick={() => { setSearchOpen(false); setSearchText(""); }} aria-label="Close search"><X size={28} /></button><div className="search-inner"><span>SEARCH THE OFF GRID</span><form className="big-search" onSubmit={(e) => { e.preventDefault(); submitSearch(); }}><Search size={25} /><input autoFocus type="text" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search products..." aria-label="Search products" /><button type="submit" aria-label="Submit search"><ArrowRight size={20} /></button></form>{searchText.trim() ? <div className="search-suggestions">{searchSuggestions.length ? <><div className="search-suggestions-label">PRODUCTS</div>{searchSuggestions.map((p) => <button key={p.id} type="button" className="search-suggestion" onClick={() => { setSearchOpen(false); setSearchText(""); navigate(productUrl(p)); }}><img src={p.image} alt="" /><span><strong>{p.name}</strong><small>{p.category} · ₹{Number(p.price || 0).toLocaleString("en-IN")}</small></span><ArrowRight size={15} /></button>)}</> : <div className="search-no-results">NO PRODUCTS FOUND. TRY A DIFFERENT SEARCH.</div>}<button type="button" className="search-view-all" onClick={() => submitSearch()}>VIEW ALL SEARCH RESULTS<ArrowRight size={15} /></button></div> : <div className="search-trending">{recentSearches.length > 0 && <><span>RECENT</span>{recentSearches.map((r) => <button key={r} type="button" onClick={() => submitSearch(r)}>{r.toUpperCase()}</button>)}<button type="button" className="search-clear-recent" onClick={clearRecentSearches} aria-label="Clear recent searches">CLEAR</button><br /></>}<span>TRY</span><button type="button" onClick={() => setSearchText("tee")}>TEE</button><button type="button" onClick={() => setSearchText("hoodie")}>HOODIE</button><button type="button" onClick={() => setSearchText("cargo")}>CARGO</button><button type="button" onClick={() => setSearchText("jacket")}>JACKET</button></div>}<p>TYPE TO SEE LIVE PRODUCT SUGGESTIONS</p></div></div>}
     <section className="vx-hero" id="home" onPointerMove={heroParallax} onPointerLeave={heroParallaxReset}>
+      <HeroParticles />
       <div className="vx-hero-copy">
         <SplitHeading as="h1" className="vx-hero-title" lines={["GEAR UP EVERY", { em: "SINGLE DAY!" }]} />
         <Reveal className="vx-hero-actions" delay={450}>
@@ -334,7 +346,7 @@ export default function App() {
         <div className="vx-avatars" aria-hidden="true">{[products[0], products[1], products[2]].map((p, i) => p && <img key={i} src={p.image} alt="" loading="lazy" decoding="async" />)}</div>
         <p>Stay sharp without compromising your range of motion. Streetwear built to move with you — from first light to last call.</p>
       </Reveal>
-      <div className="vx-hero-model vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="The Off Grid streetwear collection" /></div>
+      <div className="vx-hero-model vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="The Off Grid streetwear collection" /><img className="vx-reveal-img" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="" aria-hidden="true" /></div>
       <Reveal className="vx-hero-side right" delay={900}>
         <button type="button" className="vx-video-card" onClick={() => scroll("showcase")} aria-label="See the latest drop">
           <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=500&q=80" alt="" />
@@ -345,7 +357,7 @@ export default function App() {
     </section>
 
     <section className="vx-ghost" id="story" ref={ghostRef}>
-      <div className="vx-ghost-word" aria-hidden="true">EVERYDAY</div>
+      <div className="vx-ghost-word" aria-hidden="true"><RepelText text="EVERYDAY" /></div>
       <div className="vx-ghost-stage">
         <figure className="vx-ghost-card small left vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=85" alt="Streetwear detail" loading="lazy" /></figure>
         <figure className="vx-ghost-card big vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=90" alt="Off Grid campaign portrait" loading="lazy" /></figure>
