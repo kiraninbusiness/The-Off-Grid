@@ -8,6 +8,7 @@ export default function AdminSpin() {
   const [products, setProducts] = useState([]);
   const [pid, setPid] = useState("");
   const [urls, setUrls] = useState([]);
+  const [model, setModel] = useState("");
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -17,7 +18,7 @@ export default function AdminSpin() {
   }, []);
   useEffect(() => {
     const p = products.find((x) => String(x.id) === String(pid));
-    setUrls(Array.isArray(p?.spin_images) ? p.spin_images : []); setMsg(""); setErr("");
+    setUrls(Array.isArray(p?.spin_images) ? p.spin_images : []); setModel(p?.model_url || ""); setMsg(""); setErr("");
   }, [pid, products]);
 
   const upload = async (e) => {
@@ -49,6 +50,17 @@ export default function AdminSpin() {
     finally { setBusy(""); }
   };
 
+  const saveModel = async (value) => {
+    setErr(""); setMsg(""); setBusy("Saving…");
+    try {
+      await api(`/products/${pid}`, { method: "PATCH", body: JSON.stringify({ model_url: value }) });
+      setProducts((cur) => cur.map((p) => (String(p.id) === String(pid) ? { ...p, model_url: value } : p)));
+      setMsg(value ? "Saved. The 3D view now shows on this product in the app." : "3D model removed.");
+      if (!value) setModel("");
+    } catch (e) { setErr(e.message || "Could not save."); }
+    finally { setBusy(""); }
+  };
+
   return (
     <div className="admin-product-list">
       <div className="admin-form" style={{ display: "grid", gap: 10, maxWidth: 560 }}>
@@ -60,6 +72,14 @@ export default function AdminSpin() {
           </select>
         </label>
         {pid && <label>360° PHOTOS<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!!busy} onChange={upload} /></label>}
+        {pid && (
+          <div style={{ display: "grid", gap: 8, paddingTop: 12, borderTop: "1px solid #D5D9DC" }}>
+            <p className="muted">3D MODEL: paste one https link to a .glb or .gltf file (host it with your images). The app shows a 3D VIEW button that customers can turn and zoom.</p>
+            <label>3D MODEL LINK<input type="url" inputMode="url" placeholder="https://.../product.glb" value={model} disabled={!!busy} onChange={(e) => setModel(e.target.value)} /></label>
+            <button type="button" className="orange-btn" disabled={!!busy || !model.trim()} onClick={() => saveModel(model.trim())}>SAVE 3D MODEL</button>
+            {model && <button type="button" className="outline-btn" disabled={!!busy} onClick={() => { if (window.confirm("Remove the 3D model from this product?")) saveModel(null); }}>REMOVE 3D MODEL</button>}
+          </div>
+        )}
         {busy && <p role="status">{busy}</p>}
         {err && <p className="notify-me-error" role="alert">{err}</p>}
         {msg && <p className="notify-me-success" role="status">{msg}</p>}
