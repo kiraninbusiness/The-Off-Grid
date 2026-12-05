@@ -345,3 +345,16 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .product-card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
 @media (hover:hover){.product-card:hover{box-shadow:0 18px 36px rgba(13,13,13,.12)}}
 @media (prefers-reduced-motion:reduce){.product-card{transform:none!important;transition:none}}
+
+/* ---------- 3D design ---------- */
+/* extruded wordmark: stacked hard shadows read as a solid block behind the letters */
+.app .logo strong{text-shadow:1px 1px 0 #3a3f43,2px 2px 0 #34393d,3px 3px 0 #2e3236,4px 4px 0 #282c2f,5px 5px 4px rgba(13,13,13,.25)}
+/* layered hero: each layer moves a different distance, so the scene has depth */
+.vx-hero{--px:0;--py:0}
+.vx-hero-title{translate:calc(var(--px)*-18px) calc(var(--py)*-8px);transition:translate .25s ease-out}
+.vx-hero-model img{translate:calc(var(--px)*14px) calc(var(--py)*10px);transition:transform 2.4s var(--vx-ease),translate .25s ease-out}
+.vx-hero-side.left{translate:calc(var(--px)*-10px) calc(var(--py)*-6px);transition:translate .25s ease-out}
+.vx-hero-side.right{translate:calc(var(--px)*-24px) calc(var(--py)*-14px);transition:translate .25s ease-out}
+/* product cards rest on a soft floor shadow */
+.product-card{box-shadow:0 16px 26px -16px rgba(13,13,13,.4)}
+@media (prefers-reduced-motion:reduce){.vx-hero-title,.vx-hero-model img,.vx-hero-side{translate:none!important;transition:none!important}}
