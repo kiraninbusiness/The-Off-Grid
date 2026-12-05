@@ -348,7 +348,7 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 
 /* ---------- 3D design ---------- */
 /* extruded wordmark: stacked hard shadows read as a solid block behind the letters */
-.app .logo strong{text-shadow:1px 1px 0 #3a3f43,2px 2px 0 #34393d,3px 3px 0 #2e3236,4px 4px 0 #282c2f,5px 5px 4px rgba(13,13,13,.25)}
+.app .logo strong{letter-spacing:-.02em;text-shadow:1px 1px 0 #8e969b,2px 2px 0 #a6adb1,3px 3px 0 #bfc4c7,4px 5px 7px rgba(13,13,13,.16)}
 /* layered hero: each layer moves a different distance, so the scene has depth */
 .vx-hero{--px:0;--py:0}
 .vx-hero-title{translate:calc(var(--px)*-18px) calc(var(--py)*-8px);transition:translate .25s ease-out}
