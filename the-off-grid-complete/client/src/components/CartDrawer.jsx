@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Minus, Plus, Trash2, ArrowRight } from "lucide-react";
 import { api } from "../api";
+import { CountUp } from "./Effects";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const FREE_SHIPPING_THRESHOLD = 1499;
@@ -129,7 +130,7 @@ export default function CartDrawer({ open, onClose, cart, setCart, user }) {
           <div className="cart-drawer-footer">
             <div className="cart-drawer-subtotal">
               <span>SUBTOTAL</span>
-              <b>{money(subtotal)}</b>
+              <b><CountUp value={subtotal} format={money} /></b>
             </div>
             <p className="cart-drawer-note">Shipping calculated at checkout.</p>
             <button

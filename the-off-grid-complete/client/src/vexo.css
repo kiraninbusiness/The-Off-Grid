@@ -423,3 +423,19 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .cookie-btn{height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#0d0d0d;font:600 10px/1 var(--vx-font,sans-serif);letter-spacing:.12em;cursor:pointer}
 .cookie-btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
 @media (max-width:520px){.cookie-actions{width:100%}.cookie-btn{flex:1}}
+.ref-hint{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:#59626A}
+
+/* fly to bag */
+.fly-photo{position:fixed;z-index:9998;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 20px rgba(13,13,13,.35);pointer-events:none;will-change:transform}
+
+/* offers ticker on small screens */
+.topbar-ticker{display:none}
+@media (max-width:760px){
+  .app .topbar span{display:none!important}
+  .app .topbar{overflow:hidden;justify-content:flex-start}
+  .topbar-ticker{display:block;overflow:hidden;width:100%}
+  .topbar-track{display:inline-flex;white-space:nowrap;animation:vxTicker 26s linear infinite}
+  .topbar-track i{font-style:normal;padding-right:2.4em}
+}
+@keyframes vxTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.topbar-track{animation:none}}

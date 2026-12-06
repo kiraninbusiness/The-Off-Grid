@@ -286,3 +286,60 @@ export function useClickPhysics() {
     };
   }, []);
 }
+
+/* ---------- Fly to bag ---------- */
+// A copy of the product photo shrinks and arcs into the bag icon in the header.
+export function flyToBag(img) {
+  try {
+    if (reduced() || !img || !img.getBoundingClientRect) return;
+    const bag = document.querySelector('[aria-label="Shopping bag"]');
+    if (!bag) return;
+    const a = img.getBoundingClientRect();
+    const b = bag.getBoundingClientRect();
+    if (!a.width || !a.height || !b.width) return;
+    const size = 56;
+    const sx = a.left + a.width / 2 - size / 2;
+    const sy = a.top + a.height / 2 - size / 2;
+    const dx = b.left + b.width / 2 - size / 2 - sx;
+    const dy = b.top + b.height / 2 - size / 2 - sy;
+    const el = document.createElement("img");
+    el.src = img.currentSrc || img.src;
+    el.alt = "";
+    el.className = "fly-photo";
+    el.style.cssText = `left:${sx}px;top:${sy}px;width:${size}px;height:${size}px`;
+    document.body.appendChild(el);
+    const k = Math.max(a.width, a.height) / size;
+    const anim = el.animate(
+      [
+        { transform: `scale(${Math.min(k, 6)})`, opacity: 1, offset: 0 },
+        { transform: `translate(${dx * 0.45}px,${dy * 0.45 - 90}px) scale(.7)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx}px,${dy}px) scale(.25)`, opacity: 0.1, offset: 1 },
+      ],
+      { duration: 780, easing: "cubic-bezier(.5,0,.2,1)" }
+    );
+    anim.onfinish = () => {
+      el.remove();
+      bag.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], { duration: 320, easing: "ease-out" });
+    };
+  } catch { /* decoration only */ }
+}
+
+/* ---------- Rolling numbers ---------- */
+export function CountUp({ value, format = (n) => String(n), duration = 550 }) {
+  const [shown, setShown] = React.useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (reduced() || !Number.isFinite(value) || from.current === value) { from.current = value; setShown(value); return undefined; }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      setShown(Math.round(a + (value - a) * (1 - (1 - t) ** 3)));
+      if (t < 1) raf = requestAnimationFrame(tick); else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); from.current = value; };
+  }, [value, duration]);
+  return <>{format(shown)}</>;
+}
