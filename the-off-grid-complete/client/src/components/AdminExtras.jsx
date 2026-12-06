@@ -5,6 +5,8 @@ import AppHealth from "./AppHealth";
 import AdminBanners from "./AdminBanners";
 import AdminLooks from "./AdminLooks";
 import AdminQA from "./AdminQA";
+import AdminSalesChart from "./AdminSalesChart";
+import AdminActivity from "./AdminActivity";
 import AdminBulkImport from "./AdminBulkImport";
 import AdminStaff from "./AdminStaff";
 import AdminSpin from "./AdminSpin";
@@ -457,6 +459,9 @@ export default function AdminExtras({ user }) {
         <button type="button" data-g="system" className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>
           Staff
         </button>
+        <button type="button" data-g="system" className={tab === "activity" ? "active" : ""} onClick={() => setTab("activity")}>
+          Activity Log
+        </button>
         <button type="button" data-g="catalog" className={tab === "spin" ? "active" : ""} onClick={() => setTab("spin")}>
           360°
         </button>
@@ -791,6 +796,7 @@ export default function AdminExtras({ user }) {
       {tab === "looks" && <AdminLooks />}
       {tab === "community" && <AdminCommunity />}
       {tab === "qa" && <AdminQA />}
+      {tab === "activity" && <AdminActivity />}
       {tab === "import" && <AdminBulkImport />}
       {tab === "staff" && <AdminStaff />}
       {tab === "spin" && <AdminSpin />}
@@ -813,6 +819,7 @@ export default function AdminExtras({ user }) {
 
       {tab === "analytics" && analytics && (
         <div className="admin-analytics">
+          <AdminSalesChart daily={analytics.daily} />
           <div className="admin-kpi-grid">
             <div><span>TODAY</span><strong>{money(analytics.revenue.today)}</strong></div>
             <div><span>THIS WEEK</span><strong>{money(analytics.revenue.this_week)}</strong></div>

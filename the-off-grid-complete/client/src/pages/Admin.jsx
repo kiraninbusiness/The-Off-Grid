@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { api, apiUpload } from "../api";
 import AdminExtras from "../components/AdminExtras";
+import { openSlipWindow, fillSlip } from "../lib/packingSlip";
 import AdminCreators from "../components/AdminCreators";
 
 const empty = {
@@ -171,6 +172,7 @@ export default function Admin({ user }) {
   const [orders, setOrders] = useState([]);
   const [coupons, setCoupons] = useState([]);
 
+  const [picked, setPicked] = useState([]);
   const [productSearch, setProductSearch] =
     useState("");
 
@@ -803,6 +805,41 @@ export default function Admin({ user }) {
         e?.message ||
           "Unable to update order."
       );
+    }
+  }
+
+  // Mark many orders at once. Each one uses the normal status route, so the usual rules and customer updates apply.
+  async function bulkStatus(newStatus) {
+    const ids = picked.filter((id) => filteredOrders.some((o) => o.id === id));
+    if (!ids.length) return;
+    if (!window.confirm(`Mark ${ids.length} order${ids.length === 1 ? "" : "s"} as ${newStatus.replace(/_/g, " ")}? Customers get their usual updates.`)) return;
+    let courier = "";
+    if (newStatus === "shipped") courier = (window.prompt("Courier name for all selected orders (optional):", "") || "").trim();
+    setErr(""); setSuccess("");
+    let ok = 0;
+    const failed = [];
+    for (const id of ids) {
+      try {
+        const body = { status: newStatus };
+        if (courier) body.courier = courier;
+        await api(`/orders/${id}/status`, { method: "PATCH", body: JSON.stringify(body) });
+        ok += 1;
+      } catch { failed.push(id); }
+    }
+    setPicked(failed);
+    if (ok) setSuccess(`${ok} order${ok === 1 ? "" : "s"} marked as ${newStatus.replace(/_/g, " ")}.`);
+    if (failed.length) setErr(`Could not update: ${failed.map((i) => "#" + i).join(", ")}. They stay selected so you can check them.`);
+    await load();
+  }
+
+  async function printSlip(id) {
+    const w = openSlipWindow();
+    try {
+      const o = await api(`/orders/${id}/packing`);
+      if (!fillSlip(w, o)) setErr("Your browser blocked the packing slip window. Allow pop-ups for this site and try again.");
+    } catch (e) {
+      if (w) w.close();
+      setErr(e?.message || "Could not open the packing slip.");
     }
   }
 
@@ -2169,6 +2206,18 @@ export default function Admin({ user }) {
 
           <button type="button" className="admin-refresh" onClick={exportOrdersCsv} disabled={!filteredOrders.length}>EXPORT CSV ({filteredOrders.length})</button>
 
+          <button type="button" className="admin-refresh" onClick={() => setPicked(picked.length ? [] : filteredOrders.map((o) => o.id))}>{picked.length ? "CLEAR SELECTION" : "SELECT ALL SHOWN"}</button>
+
+          {picked.length > 0 && (
+            <div className="admin-bulk-bar" role="group" aria-label="Bulk order actions">
+              <b>{picked.length} selected</b>
+              <button type="button" onClick={() => bulkStatus("processing")}>PROCESSING</button>
+              <button type="button" onClick={() => bulkStatus("shipped")}>SHIPPED</button>
+              <button type="button" onClick={() => bulkStatus("out_for_delivery")}>OUT FOR DELIVERY</button>
+              <button type="button" onClick={() => bulkStatus("delivered")}>DELIVERED</button>
+            </div>
+          )}
+
           {(orderSearch ||
             orderFilter !== "All") && (
             <button
@@ -2260,6 +2309,14 @@ export default function Admin({ user }) {
                   {/* ORDER HEADER */}
 
                   <div className="order-card-top">
+
+                    <div className="admin-order-tools">
+                      <label className="admin-pick">
+                        <input type="checkbox" checked={picked.includes(o.id)} onChange={() => setPicked((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id]))} aria-label={`Select order ${o.id}`} />
+                      </label>
+                      <button type="button" className="admin-slip-btn" onClick={() => printSlip(o.id)}>PACKING SLIP</button>
+                    </div>
+
 
                     <div className="admin-order-number">
 
