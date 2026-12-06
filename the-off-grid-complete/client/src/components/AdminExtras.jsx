@@ -110,6 +110,7 @@ function StockLedger({ productId }) {
 
 export default function AdminExtras({ user }) {
   const [tab, setTab] = useState("returns");
+  const [group, setGroup] = useState("all");
   const [returns, setReturns] = useState([]);
   const [paymentExceptions, setPaymentExceptions] = useState([]);
   const [exceptionBusyId, setExceptionBusyId] = useState(null);
@@ -332,6 +333,8 @@ export default function AdminExtras({ user }) {
     }
   };
 
+  useEffect(() => { if (user?.role === "admin") loadPaymentExceptions(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
   const resolveContact = async (id, resolved) => {
     try {
       const updated = await api(`/contact/${id}`, { method: "PATCH", body: JSON.stringify({ resolved }) });
@@ -382,62 +385,79 @@ export default function AdminExtras({ user }) {
 
       {err && <div className="admin-error">{err}</div>}
 
-      <div className="admin-extras-tabs">
-        <button type="button" className={tab === "payments" ? "active" : ""} onClick={() => { setTab("payments"); loadPaymentExceptions(); }}>
+      <div className="admin-attention" aria-label="Needs attention">
+        {[
+          ["Returns waiting", returns.filter((r) => r.status === "requested").length, "returns"],
+          ["Refunds to pay", paymentExceptions.filter((p) => p.payment_reconciliation_status === "refund_required").length, "payments"],
+          ["Messages to answer", contactMessages.filter((m) => !m.resolved).length, "contact"],
+          ["Back-in-stock requests", stockAlerts.length, "alerts"],
+        ].map(([label, count, target]) => (
+          <button type="button" key={label} className={count > 0 ? "hot" : ""} onClick={() => { setGroup("all"); setTab(target); }}>
+            <b>{count}</b><span>{label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="admin-group-chips" role="tablist" aria-label="Admin sections">
+        {[["all", "ALL"], ["sales", "SALES"], ["catalog", "CATALOG"], ["talk", "CUSTOMERS & CONTENT"], ["system", "SYSTEM"]].map(([id, label]) => (
+          <button type="button" key={id} className={group === id ? "on" : ""} onClick={() => setGroup(id)}>{label}</button>
+        ))}
+      </div>
+      <div className="admin-extras-tabs" data-show={group}>
+        <button type="button" data-g="sales" className={tab === "payments" ? "active" : ""} onClick={() => { setTab("payments"); loadPaymentExceptions(); }}>
           <IndianRupee size={15} /> Payment Exceptions <b>{paymentExceptions.filter((p) => p.payment_reconciliation_status === "refund_required").length}</b>
         </button>
-        <button type="button" className={tab === "returns" ? "active" : ""} onClick={() => setTab("returns")}>
+        <button type="button" data-g="sales" className={tab === "returns" ? "active" : ""} onClick={() => setTab("returns")}>
           <Undo2 size={15} /> Returns <b>{returns.filter((r) => r.status === "requested").length}</b>
         </button>
-        <button type="button" className={tab === "customers" ? "active" : ""} onClick={() => setTab("customers")}>
+        <button type="button" data-g="sales" className={tab === "customers" ? "active" : ""} onClick={() => setTab("customers")}>
           <Users size={15} /> Customers <b>{customers.length}</b>
         </button>
-        <button type="button" className={tab === "reviews" ? "active" : ""} onClick={() => setTab("reviews")}>
+        <button type="button" data-g="talk" className={tab === "reviews" ? "active" : ""} onClick={() => setTab("reviews")}>
           <MessageSquareWarning size={15} /> Reviews <b>{reviews.length}</b>
         </button>
-        <button type="button" className={tab === "alerts" ? "active" : ""} onClick={() => setTab("alerts")}>
+        <button type="button" data-g="talk" className={tab === "alerts" ? "active" : ""} onClick={() => setTab("alerts")}>
           <PackageSearch size={15} /> Stock Alerts <b>{stockAlerts.reduce((s, a) => s + a.waiting_count, 0)}</b>
         </button>
-        <button type="button" className={tab === "inventory" ? "active" : ""} onClick={() => setTab("inventory")}>
+        <button type="button" data-g="catalog" className={tab === "inventory" ? "active" : ""} onClick={() => setTab("inventory")}>
           <Boxes size={15} /> Inventory
         </button>
-        <button type="button" className={tab === "giftcards" ? "active" : ""} onClick={() => setTab("giftcards")}>
+        <button type="button" data-g="sales" className={tab === "giftcards" ? "active" : ""} onClick={() => setTab("giftcards")}>
           <Gift size={15} /> Gift Cards <b>{giftCards.length}</b>
         </button>
-        <button type="button" className={tab === "combos" ? "active" : ""} onClick={() => setTab("combos")}>
+        <button type="button" data-g="catalog" className={tab === "combos" ? "active" : ""} onClick={() => setTab("combos")}>
           <Layers size={15} /> Combo Deals <b>{combos.filter((c) => c.active).length}</b>
         </button>
-        <button type="button" className={tab === "abandoned" ? "active" : ""} onClick={() => setTab("abandoned")}>
+        <button type="button" data-g="sales" className={tab === "abandoned" ? "active" : ""} onClick={() => setTab("abandoned")}>
           <Mail size={15} /> Abandoned Carts
         </button>
-        <button type="button" className={tab === "contact" ? "active" : ""} onClick={() => setTab("contact")}>
+        <button type="button" data-g="talk" className={tab === "contact" ? "active" : ""} onClick={() => setTab("contact")}>
           <MessageSquareWarning size={15} /> Messages <b>{contactMessages.filter((m) => !m.resolved).length}</b>
         </button>
-        <button type="button" className={tab === "analytics" ? "active" : ""} onClick={() => setTab("analytics")}>
+        <button type="button" data-g="system" className={tab === "analytics" ? "active" : ""} onClick={() => setTab("analytics")}>
           <TrendingUp size={15} /> Analytics
         </button>
-        <button type="button" className={tab === "app" ? "active" : ""} onClick={() => setTab("app")}>
+        <button type="button" data-g="system" className={tab === "app" ? "active" : ""} onClick={() => setTab("app")}>
           MOBILE APP
         </button>
-        <button type="button" className={tab === "banners" ? "active" : ""} onClick={() => setTab("banners")}>
+        <button type="button" data-g="talk" className={tab === "banners" ? "active" : ""} onClick={() => setTab("banners")}>
           BANNERS
         </button>
-        <button type="button" className={tab === "looks" ? "active" : ""} onClick={() => setTab("looks")}>
+        <button type="button" data-g="talk" className={tab === "looks" ? "active" : ""} onClick={() => setTab("looks")}>
           LOOKS
         </button>
-        <button type="button" className={tab === "community" ? "active" : ""} onClick={() => setTab("community")}>
+        <button type="button" data-g="talk" className={tab === "community" ? "active" : ""} onClick={() => setTab("community")}>
           COMMUNITY
         </button>
-        <button type="button" className={tab === "qa" ? "active" : ""} onClick={() => setTab("qa")}>
+        <button type="button" data-g="talk" className={tab === "qa" ? "active" : ""} onClick={() => setTab("qa")}>
           Q&amp;A
         </button>
-        <button type="button" className={tab === "import" ? "active" : ""} onClick={() => setTab("import")}>
+        <button type="button" data-g="catalog" className={tab === "import" ? "active" : ""} onClick={() => setTab("import")}>
           Import
         </button>
-        <button type="button" className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>
+        <button type="button" data-g="system" className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>
           Staff
         </button>
-        <button type="button" className={tab === "spin" ? "active" : ""} onClick={() => setTab("spin")}>
+        <button type="button" data-g="catalog" className={tab === "spin" ? "active" : ""} onClick={() => setTab("spin")}>
           360°
         </button>
       </div>

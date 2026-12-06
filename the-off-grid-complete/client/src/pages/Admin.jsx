@@ -917,6 +917,29 @@ export default function Admin({ user }) {
       orderFilter
     ]);
 
+  // Downloads the orders currently shown (after search and status filter) as a spreadsheet file.
+  const exportOrdersCsv = () => {
+    const cell = (v) => {
+      let t = String(v ?? "").replace(/\r?\n/g, " ").trim();
+      if (/^[=+\-@\t]/.test(t)) t = "'" + t; // stops spreadsheet formulas in customer-typed text
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const head = ["Order", "Date", "Status", "Customer", "Email", "Address", "Total", "Payment method", "Payment status"];
+    const rows = filteredOrders.map((o) => [
+      o.id, o.created_at ? new Date(o.created_at).toLocaleString("en-IN") : "", o.status, o.name, o.email,
+      o.shipping_address, o.total, o.payment_method, o.payment_status,
+    ]);
+    const csv = "\ufeff" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   /* ================================
      DASHBOARD STATS
   ================================ */
@@ -2143,6 +2166,8 @@ export default function Admin({ user }) {
               Cancelled
             </option>
           </select>
+
+          <button type="button" className="admin-refresh" onClick={exportOrdersCsv} disabled={!filteredOrders.length}>EXPORT CSV ({filteredOrders.length})</button>
 
           {(orderSearch ||
             orderFilter !== "All") && (
