@@ -411,3 +411,6 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
   .vx-pick.vx-reveal img,.vx-duo-card.vx-reveal img{clip-path:none}
   .product-card:before{display:none}
 }
+
+/* shown for a moment while a page's code downloads */
+.route-loading{min-height:60vh;display:grid;place-items:center;font:600 11px/1 var(--vx-font,sans-serif);letter-spacing:.3em;color:#59626A}

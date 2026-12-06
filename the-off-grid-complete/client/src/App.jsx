@@ -1,26 +1,26 @@
 import { fuzzyMatches } from "./lib/fuzzy";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Search, Heart, ShoppingBag, Menu, X, ArrowRight, ArrowUpRight, Instagram, Youtube, User, Settings, Bell } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import ProductDetails from "./pages/ProductDetails";
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 import ProductDiscovery from "./components/ProductDiscovery";
 import { dedupeCart } from "./utils/dedupeCart";
-import Checkout from "./pages/Checkout";
-import Order from "./pages/Orders";
-import Success from "./pages/Success";
-import Account from "./pages/Account";
-import ResetPassword from "./pages/ResetPassword";
-import Wishlist from "./pages/Wishlist";
-import TrackOrder from "./pages/TrackOrder";
-import Admin from "./pages/Admin";
-import GiftCards from "./pages/GiftCards";
-import Lookbook from "./pages/Lookbook";
-import Journal from "./pages/Journal";
-import JournalPost from "./pages/JournalPost";
-import InfoPage from "./pages/InfoPage";
-import Faq from "./pages/Faq";
-import Contact from "./pages/Contact";
-import Invoice from "./pages/Invoice";
+const Checkout = lazy(() => import("./pages/Checkout"));
+const Order = lazy(() => import("./pages/Orders"));
+const Success = lazy(() => import("./pages/Success"));
+const Account = lazy(() => import("./pages/Account"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const TrackOrder = lazy(() => import("./pages/TrackOrder"));
+const Admin = lazy(() => import("./pages/Admin"));
+const GiftCards = lazy(() => import("./pages/GiftCards"));
+const Lookbook = lazy(() => import("./pages/Lookbook"));
+const Journal = lazy(() => import("./pages/Journal"));
+const JournalPost = lazy(() => import("./pages/JournalPost"));
+const InfoPage = lazy(() => import("./pages/InfoPage"));
+const Faq = lazy(() => import("./pages/Faq"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Invoice = lazy(() => import("./pages/Invoice"));
 import CartDrawer from "./components/CartDrawer";
 import { Reveal, SplitHeading, ScrollShowcase, useRevealOnScroll, useSectionProgress } from "./components/Motion";
 import { HeroParticles, RepelText, useClickPhysics } from "./components/Effects";
@@ -346,7 +346,7 @@ export default function App() {
         <div className="vx-avatars" aria-hidden="true">{[products[0], products[1], products[2]].map((p, i) => p && <img key={i} src={p.image} alt="" loading="lazy" decoding="async" />)}</div>
         <p>Stay sharp without compromising your range of motion. Streetwear built to move with you — from first light to last call.</p>
       </Reveal>
-      <div className="vx-hero-model vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="The Off Grid streetwear collection" /><img className="vx-reveal-img" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1200&q=90" alt="" aria-hidden="true" /></div>
+      <div className="vx-hero-model vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=78" alt="The Off Grid streetwear collection" fetchpriority="high" decoding="async" /><img className="vx-reveal-img" loading="lazy" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=78" alt="" aria-hidden="true" /></div>
       <Reveal className="vx-hero-side right" delay={900}>
         <button type="button" className="vx-video-card" onClick={() => scroll("showcase")} aria-label="See the latest drop">
           <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=500&q=80" alt="" />
@@ -359,9 +359,9 @@ export default function App() {
     <section className="vx-ghost" id="story" ref={ghostRef}>
       <div className="vx-ghost-word" aria-hidden="true"><RepelText text="EVERYDAY" /></div>
       <div className="vx-ghost-stage">
-        <figure className="vx-ghost-card small left vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=85" alt="Streetwear detail" loading="lazy" /></figure>
-        <figure className="vx-ghost-card big vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=90" alt="Off Grid campaign portrait" loading="lazy" /></figure>
-        <figure className="vx-ghost-card small right vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=85" alt="Outerwear detail" loading="lazy" /></figure>
+        <figure className="vx-ghost-card small left vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=480&q=75" alt="Streetwear detail" loading="lazy" /></figure>
+        <figure className="vx-ghost-card big vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=75" alt="Off Grid campaign portrait" loading="lazy" /></figure>
+        <figure className="vx-ghost-card small right vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=480&q=75" alt="Outerwear detail" loading="lazy" /></figure>
         <Reveal as="p" className="vx-ghost-note left" delay={200}>Performance-driven gear for men and women — built for summer heat and winter chill.</Reveal>
         <Reveal as="div" className="vx-ghost-note right" delay={300}><p>Stay warm, stay fit. Our essentials blend comfort with flexibility to keep you going in the toughest conditions.</p><button type="button" className="vx-link" onClick={() => navigate("/lookbook")}>VIEW THE LOOKBOOK <ArrowUpRight size={14} /></button></Reveal>
       </div>
@@ -396,8 +396,8 @@ export default function App() {
         <Reveal as="p" className="vx-sec-note" delay={250}>Build a wardrobe that feels like you — one considered piece at a time.</Reveal>
       </div>
       <div className="vx-duo-grid">
-        <Reveal as="button" type="button" className="vx-duo-card" onClick={() => { setActiveCategory("T-SHIRTS"); scroll("shop"); }}><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1100&q=85" alt="Everyday essentials" loading="lazy" /><span className="vx-duo-tag">EVERYDAY ESSENTIALS</span><strong>THE<br />FOUNDATION</strong><span className="vx-pick-btn">SHOP TEES <ArrowUpRight size={14} /></span></Reveal>
-        <Reveal as="button" type="button" className="vx-duo-card" delay={140} onClick={() => { setActiveCategory("BOTTOMS"); scroll("shop"); }}><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1100&q=85" alt="Streetwear styling" loading="lazy" /><span className="vx-duo-tag">MAKE IT YOURS</span><strong>OWN<br />THE LOOK</strong><span className="vx-pick-btn">SHOP BOTTOMS <ArrowUpRight size={14} /></span></Reveal>
+        <Reveal as="button" type="button" className="vx-duo-card" onClick={() => { setActiveCategory("T-SHIRTS"); scroll("shop"); }}><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=75" alt="Everyday essentials" loading="lazy" /><span className="vx-duo-tag">EVERYDAY ESSENTIALS</span><strong>THE<br />FOUNDATION</strong><span className="vx-pick-btn">SHOP TEES <ArrowUpRight size={14} /></span></Reveal>
+        <Reveal as="button" type="button" className="vx-duo-card" delay={140} onClick={() => { setActiveCategory("BOTTOMS"); scroll("shop"); }}><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=75" alt="Streetwear styling" loading="lazy" /><span className="vx-duo-tag">MAKE IT YOURS</span><strong>OWN<br />THE LOOK</strong><span className="vx-pick-btn">SHOP BOTTOMS <ArrowUpRight size={14} /></span></Reveal>
       </div>
     </section>
 
@@ -409,7 +409,7 @@ export default function App() {
     </section>
 
     <section className="vx-journal journal" id="journal">
-      <figure className="vx-journal-img vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=90" alt="The Off Grid journal" loading="lazy" /></figure>
+      <figure className="vx-journal-img vx-stripe" data-reveal><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=75" alt="The Off Grid journal" loading="lazy" /></figure>
       <div className="vx-journal-copy">
         <Reveal as="span" className="vx-eyebrow">JOURNAL</Reveal>
         <SplitHeading className="vx-h2" lines={["THE OFF GRID", { em: "STATE OF MIND." }]} />
