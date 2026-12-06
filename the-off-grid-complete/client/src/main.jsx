@@ -2,10 +2,11 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import CookieNotice from "./components/CookieNotice";
 import ErrorBoundary from "./ErrorBoundary";
 import "./styles.css";
 createRoot(document.getElementById("root")).render(
-  <React.StrictMode><ErrorBoundary><BrowserRouter><React.Suspense fallback={<div className="route-loading" role="status" aria-label="Loading">THE OFF GRID</div>}><App /></React.Suspense></BrowserRouter></ErrorBoundary></React.StrictMode>
+  <React.StrictMode><ErrorBoundary><BrowserRouter><React.Suspense fallback={<div className="route-loading" role="status" aria-label="Loading">THE OFF GRID</div>}><App /></React.Suspense><CookieNotice /></BrowserRouter></ErrorBoundary></React.StrictMode>
 );
 
 /*

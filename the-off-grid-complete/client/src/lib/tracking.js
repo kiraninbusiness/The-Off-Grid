@@ -6,8 +6,20 @@ const GA_ID = import.meta.env.VITE_GA_ID;
 const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
 let started = false;
 
+// Cookie consent: analytics and ad pixels only load after the visitor accepts.
+const CONSENT_KEY = "og_cookie_consent";
+export const trackingConfigured = Boolean(GA_ID || PIXEL_ID);
+export function getConsent() {
+  try { const v = localStorage.getItem(CONSENT_KEY); return v === "granted" || v === "denied" ? v : null; } catch { return null; }
+}
+export function setConsent(value) {
+  try { localStorage.setItem(CONSENT_KEY, value === "granted" ? "granted" : "denied"); } catch { /* private mode: choice lasts for this visit only */ }
+  if (value === "granted") { initTracking(); pageView(window.location.pathname + window.location.search); }
+}
+
 export function initTracking() {
   if (started || typeof window === "undefined") return;
+  if (getConsent() !== "granted") return;
   started = true;
   try {
     if (GA_ID) {
