@@ -286,6 +286,19 @@ export default function AdminExtras({ user }) {
     }
   };
 
+  const deleteCustomer = async (c) => {
+    const typed = window.prompt(`This permanently deletes ${c.name}'s account, addresses, wishlist and cart. Their past orders are kept for accounting.\n\nType their email to confirm:\n${c.email}`);
+    if (typed == null) return;
+    try {
+      await api(`/admin/customers/${c.id}`, { method: "DELETE", body: JSON.stringify({ confirm_email: typed }) });
+      setCustomers((cur) => cur.filter((x) => x.id !== c.id));
+      setExpandedCustomer(null);
+      setErr("");
+    } catch (e) {
+      setErr(e.message || "Could not delete the customer.");
+    }
+  };
+
   const openCustomer = async (id) => {
     if (expandedCustomer === id) { setExpandedCustomer(null); return; }
     setExpandedCustomer(id);
@@ -621,6 +634,7 @@ export default function AdminExtras({ user }) {
                     <p key={a.id}>{a.label}: {a.address}, {a.city}, {a.state} — {a.pincode}</p>
                   ))}
                   {!customerDetail.addresses.length && <p className="muted">No saved addresses.</p>}
+                  <button type="button" className="text-button danger-link" onClick={() => deleteCustomer(c)}>DELETE CUSTOMER</button>
                 </div>
               )}
             </article>
