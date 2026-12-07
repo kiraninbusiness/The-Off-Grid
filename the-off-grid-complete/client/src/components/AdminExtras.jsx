@@ -7,6 +7,7 @@ import AdminLooks from "./AdminLooks";
 import AdminQA from "./AdminQA";
 import AdminSalesChart from "./AdminSalesChart";
 import AdminActivity from "./AdminActivity";
+import { downloadCsv } from "../lib/csv";
 import AdminBulkImport from "./AdminBulkImport";
 import AdminStaff from "./AdminStaff";
 import AdminSpin from "./AdminSpin";
@@ -113,6 +114,8 @@ function StockLedger({ productId }) {
 export default function AdminExtras({ user }) {
   const [tab, setTab] = useState("returns");
   const [group, setGroup] = useState("all");
+  const [custSegment, setCustSegment] = useState("all");
+  const [custSearch, setCustSearch] = useState("");
   const [returns, setReturns] = useState([]);
   const [paymentExceptions, setPaymentExceptions] = useState([]);
   const [exceptionBusyId, setExceptionBusyId] = useState(null);
@@ -334,6 +337,15 @@ export default function AdminExtras({ user }) {
       setErr(e.message || "Could not delete combo deal.");
     }
   };
+
+  const shownCustomers = (() => {
+    const needle = custSearch.trim().toLowerCase();
+    let list = customers.filter((c) => !needle || `${c.name} ${c.email}`.toLowerCase().includes(needle));
+    if (custSegment === "repeat") list = list.filter((c) => Number(c.order_count) > 1);
+    else if (custSegment === "never") list = list.filter((c) => Number(c.order_count) === 0);
+    else if (custSegment === "top") list = [...list].sort((a, b) => Number(b.total_spent) - Number(a.total_spent)).slice(0, 20);
+    return list;
+  })();
 
   useEffect(() => { if (user?.role === "admin") loadPaymentExceptions(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
@@ -572,7 +584,18 @@ export default function AdminExtras({ user }) {
       {tab === "customers" && (
         <div className="admin-product-list">
           {!customers.length && <div className="admin-empty"><p>No customers yet.</p></div>}
-          {customers.map((c) => (
+          {customers.length > 0 && (
+            <div className="admin-form" style={{ display: "grid", gap: 10 }}>
+              <input type="search" placeholder="Search customers by name or email…" value={custSearch} onChange={(e) => setCustSearch(e.target.value)} aria-label="Search customers" />
+              <div className="admin-group-chips">
+                {[["all", "ALL"], ["repeat", "REPEAT BUYERS"], ["never", "NEVER ORDERED"], ["top", "TOP 20 SPENDERS"]].map(([id, label]) => (
+                  <button type="button" key={id} className={custSegment === id ? "on" : ""} onClick={() => setCustSegment(id)}>{label}</button>
+                ))}
+                <button type="button" onClick={() => downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}.csv`, ["Name", "Email", "Joined", "Orders", "Total spent", "Points", "Referrals"], shownCustomers.map((c) => [c.name, c.email, c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN") : "", c.order_count, c.total_spent, c.loyalty_points, c.referral_count]))}>EXPORT CSV ({shownCustomers.length})</button>
+              </div>
+            </div>
+          )}
+          {shownCustomers.map((c) => (
             <article key={c.id} className="admin-product-card admin-customer-card">
               <div className="admin-product-details" onClick={() => openCustomer(c.id)} style={{ cursor: "pointer" }}>
                 <div className="admin-product-title">

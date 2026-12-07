@@ -25,6 +25,7 @@ import {
 import { api, apiUpload } from "../api";
 import AdminExtras from "../components/AdminExtras";
 import { openSlipWindow, fillSlip } from "../lib/packingSlip";
+import { downloadCsv } from "../lib/csv";
 import AdminCreators from "../components/AdminCreators";
 
 const empty = {
@@ -173,6 +174,7 @@ export default function Admin({ user }) {
   const [coupons, setCoupons] = useState([]);
 
   const [picked, setPicked] = useState([]);
+  const [orderRange, setOrderRange] = useState("all");
   const [productSearch, setProductSearch] =
     useState("");
 
@@ -808,6 +810,17 @@ export default function Admin({ user }) {
     }
   }
 
+  // Whole catalogue (or only items at 5 or fewer in stock, lowest first) as a spreadsheet, e.g. to send to a supplier.
+  const exportProductsCsv = (lowOnly) => {
+    const list = (lowOnly ? products.filter((p) => Number(p.stock) <= 5).sort((x, y) => Number(x.stock) - Number(y.stock)) : products);
+    if (!list.length) { setErr(lowOnly ? "Nothing is low on stock right now." : "No products to export."); return; }
+    downloadCsv(
+      `${lowOnly ? "low-stock" : "products"}-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["ID", "Name", "Category", "Price", "Old price", "Stock", "Sizes"],
+      list.map((p) => [p.id, p.name, p.category, p.price, p.old_price, p.stock, Array.isArray(p.sizes) ? p.sizes.join(" / ") : p.size]),
+    );
+  };
+
   // Mark many orders at once. Each one uses the normal status route, so the usual rules and customer updates apply.
   async function bulkStatus(newStatus) {
     const ids = picked.filter((id) => filteredOrders.some((o) => o.id === id));
@@ -943,15 +956,26 @@ export default function Admin({ user }) {
           orderFilter === "All" ||
           o.status === orderFilter;
 
+        const days = { today: 0, week: 6, month: 29 }[orderRange];
+        let matchesRange = true;
+        if (days !== undefined) {
+          const from = new Date();
+          from.setHours(0, 0, 0, 0);
+          from.setDate(from.getDate() - days);
+          matchesRange = o.created_at && new Date(o.created_at) >= from;
+        }
+
         return (
           matchesSearch &&
-          matchesStatus
+          matchesStatus &&
+          matchesRange
         );
       });
     }, [
       orders,
       orderSearch,
-      orderFilter
+      orderFilter,
+      orderRange
     ]);
 
   // Downloads the orders currently shown (after search and status filter) as a spreadsheet file.
@@ -1818,6 +1842,10 @@ export default function Admin({ user }) {
 
           <div className="admin-product-controls">
 
+            <button type="button" className="admin-refresh" onClick={() => exportProductsCsv(false)}>EXPORT PRODUCTS CSV</button>
+            <button type="button" className="admin-refresh" onClick={() => exportProductsCsv(true)}>LOW STOCK LIST</button>
+
+
             <div className="admin-search-control">
 
               <Search size={16} />
@@ -2202,6 +2230,13 @@ export default function Admin({ user }) {
             <option value="cancelled">
               Cancelled
             </option>
+          </select>
+
+          <select value={orderRange} onChange={(e) => setOrderRange(e.target.value)} aria-label="Order date range">
+            <option value="all">All dates</option>
+            <option value="today">Today</option>
+            <option value="week">Last 7 days</option>
+            <option value="month">Last 30 days</option>
           </select>
 
           <button type="button" className="admin-refresh" onClick={exportOrdersCsv} disabled={!filteredOrders.length}>EXPORT CSV ({filteredOrders.length})</button>
