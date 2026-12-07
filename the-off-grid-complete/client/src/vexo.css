@@ -602,3 +602,8 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
   .admin-page .admin-extras-tabs{flex-wrap:nowrap;overflow-x:auto}
 }
 @media (prefers-reduced-motion:reduce){.admin-page *{transition:none!important}}
+.admin-page .status-delivered{background:#dff3e6;color:#12683a}
+.admin-page .status-cancelled{background:#fbe3e1;color:#a32119}
+.admin-page .status-pending{background:#fdf0d4;color:#8a5a00}
+.admin-page .status-shipped,.admin-page .status-out_for_delivery{background:#dde9f9;color:#1b4f9c}
+.admin-page .status-packed,.admin-page .status-processing,.admin-page .status-confirmed{background:#ece6f8;color:#4b2f93}
