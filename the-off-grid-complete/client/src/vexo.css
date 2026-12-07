@@ -515,3 +515,90 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .account-page .account-rewards-strip .outline-btn{border-color:#fff;background:transparent;color:#fff}
 .account-page .account-rewards-strip .outline-btn:hover{background:#fff;color:#111}
 .account-page .account-rewards-strip .outline-btn:hover *{color:#111}
+
+/* =========================================================
+   ADMIN — PREMIUM POLISH
+   One calm system: white cards on the pale canvas, soft depth,
+   generous spacing, quiet type, black accents. Scoped to .admin-page.
+   ========================================================= */
+.admin-page{--ad-card:#fff;--ad-line:#e3e6e8;--ad-ink:#0d0d0d;--ad-sub:#5b646a;--ad-soft:0 1px 2px rgba(13,13,13,.04),0 8px 24px -12px rgba(13,13,13,.12);--ad-radius:16px;background:#f1f2f3;color:var(--ad-ink);max-width:1360px;margin:0 auto;padding:44px clamp(16px,4vw,56px) 90px}
+.admin-page h1{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.045em;line-height:1}
+.admin-page h2{font-size:clamp(18px,2vw,24px);letter-spacing:-.03em}
+.admin-page h3,.admin-page h4{letter-spacing:-.01em}
+.admin-page .muted,.admin-page small{color:var(--ad-sub)}
+
+/* cards and panels */
+.admin-page .admin-product-card,.admin-page .admin-order-card,.admin-page .admin-form,.admin-page .admin-form-panel,.admin-page .admin-products-panel,.admin-page .admin-stat-card,.admin-page .admin-kpi-grid>div,.admin-page .admin-empty,.admin-page .admin-attention,.admin-page .admin-sales-chart,.admin-page .admin-analytics-row,.admin-page .admin-two>*{background:var(--ad-card);border:1px solid var(--ad-line);border-radius:var(--ad-radius);box-shadow:var(--ad-soft)}
+.admin-page .admin-product-card,.admin-page .admin-order-card{padding:18px 20px;transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease}
+.admin-page .admin-product-card:hover,.admin-page .admin-order-card:hover{border-color:#cfd4d8;box-shadow:0 2px 4px rgba(13,13,13,.05),0 16px 32px -14px rgba(13,13,13,.18)}
+.admin-page .admin-product-list{display:grid;gap:14px}
+.admin-page .admin-empty{padding:34px;text-align:center;color:var(--ad-sub);box-shadow:none;border-style:dashed}
+
+/* stat tiles */
+.admin-page .admin-stats,.admin-page .admin-kpi-grid{gap:16px;margin-bottom:28px}
+.admin-page .admin-stat-card{padding:22px;align-items:center}
+.admin-page .admin-stat-icon{width:46px;height:46px;border-radius:12px;background:#0d0d0d;color:#fff}
+.admin-page .admin-stat-icon svg{stroke:#fff}
+.admin-page .admin-stat-card span,.admin-page .admin-kpi-grid span{font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--ad-sub);text-transform:uppercase}
+.admin-page .admin-stat-card strong,.admin-page .admin-kpi-grid strong{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
+/* tabs and chips */
+.admin-page .admin-group-chips{gap:8px;margin-bottom:14px}
+.admin-page .admin-group-chips button{height:36px;padding:0 18px;border-radius:999px;border:1px solid var(--ad-line);background:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;transition:all .15s ease}
+.admin-page .admin-group-chips button:hover{border-color:#0d0d0d}
+.admin-page .admin-group-chips button.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.admin-page .admin-extras-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#e8eaec;border-radius:14px;margin-bottom:24px}
+.admin-page .admin-extras-tabs button{border:0;border-radius:10px;background:transparent;color:#2b3136;padding:9px 14px;font-size:11px;font-weight:600;letter-spacing:.04em;display:inline-flex;align-items:center;gap:7px;transition:background .15s ease,color .15s ease}
+.admin-page .admin-extras-tabs button:hover{background:#fff}
+.admin-page .admin-extras-tabs button.active{background:#0d0d0d;color:#fff;box-shadow:0 6px 16px -8px rgba(13,13,13,.6)}
+.admin-page .admin-extras-tabs button b{background:#fff;color:#0d0d0d;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:700}
+.admin-page .admin-extras-tabs button.active b{background:rgba(255,255,255,.2);color:#fff}
+
+/* forms */
+.admin-page .admin-form,.admin-page .admin-form-panel{padding:22px;border-radius:var(--ad-radius)}
+.admin-page input:not([type=checkbox]):not([type=radio]),.admin-page select,.admin-page textarea{background:#fff;color:var(--ad-ink);border:1px solid #cfd4d8;border-radius:10px;padding:11px 13px;font:500 14px/1.3 var(--vx-font);transition:border-color .15s ease,box-shadow .15s ease}
+.admin-page input:focus,.admin-page select:focus,.admin-page textarea:focus{outline:0;border-color:#0d0d0d;box-shadow:0 0 0 3px rgba(13,13,13,.1)}
+
+/* buttons */
+.admin-page button{cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .1s ease}
+.admin-page button:active{transform:scale(.98)}
+.admin-page button:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+.admin-page .admin-save-button,.admin-page .orange-btn{background:#0d0d0d;color:#fff;border:0;border-radius:10px;font-weight:700;letter-spacing:.1em}
+.admin-page .admin-save-button:hover,.admin-page .orange-btn:hover{background:#2a2f33}
+.admin-page .admin-refresh,.admin-page .admin-slip-btn,.admin-page .outline-btn,.admin-page .admin-product-actions button,.admin-page .admin-text-button{border:1px solid #cfd4d8;background:#fff;color:#0d0d0d;border-radius:9px;padding:8px 13px;font-size:10px;font-weight:700;letter-spacing:.1em}
+.admin-page .admin-refresh:hover,.admin-page .admin-slip-btn:hover,.admin-page .outline-btn:hover,.admin-page .admin-product-actions button:hover{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.admin-page .admin-product-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* product rows */
+.admin-page .admin-product-title{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.admin-page .admin-product-title strong{font-size:15px;letter-spacing:-.01em}
+.admin-page .admin-product-image-wrap{border-radius:12px;overflow:hidden;background:#e6e9eb}
+.admin-page .admin-product-image-wrap img{border-radius:12px}
+
+/* order cards: tidy header and status pills */
+.admin-page .order-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--ad-line)}
+.admin-page .admin-status,.admin-page .order-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:9px;font-weight:700;letter-spacing:.12em;background:#eceff1;color:#0d0d0d}
+.admin-page .admin-status.delivered,.admin-page .order-status.delivered{background:#dff3e6;color:#12683a}
+.admin-page .admin-status.cancelled,.admin-page .order-status.cancelled{background:#fbe3e1;color:#a32119}
+.admin-page .admin-status.pending,.admin-page .order-status.pending{background:#fdf0d4;color:#8a5a00}
+.admin-page .admin-status.shipped,.admin-page .order-status.shipped{background:#dde9f9;color:#1b4f9c}
+
+/* tables */
+.admin-page .admin-table,.admin-page table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--ad-line);border-radius:var(--ad-radius);overflow:hidden;box-shadow:var(--ad-soft)}
+.admin-page th{background:#f6f7f8;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ad-sub);font-weight:700;text-align:left;padding:13px 16px;border-bottom:1px solid var(--ad-line)}
+.admin-page td{padding:13px 16px;border-bottom:1px solid #eef0f1;font-size:14px}
+.admin-page tbody tr:last-child td{border-bottom:0}
+.admin-page tbody tr:hover td{background:#fafbfb}
+
+/* feedback */
+.admin-page .admin-error,.admin-page .notify-me-error{background:#fdecea;color:#a32119;border:1px solid #f4c7c3;border-radius:10px;padding:10px 14px;font-size:13px}
+.admin-page .admin-success{background:#e4f4ea;color:#12683a;border:1px solid #bfe3cc;border-radius:10px;padding:10px 14px;font-size:13px}
+.admin-page .admin-bulk-bar{background:#0d0d0d;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 18px 36px -14px rgba(13,13,13,.5)}
+.admin-page .admin-bulk-bar button{background:#fff;color:#0d0d0d;border-radius:8px;border:0}
+
+@media (max-width:720px){
+  .admin-page{padding:26px 14px 80px}
+  .admin-page .admin-product-card,.admin-page .admin-order-card{padding:14px}
+  .admin-page .admin-extras-tabs{flex-wrap:nowrap;overflow-x:auto}
+}
+@media (prefers-reduced-motion:reduce){.admin-page *{transition:none!important}}
