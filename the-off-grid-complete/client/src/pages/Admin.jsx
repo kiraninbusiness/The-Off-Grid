@@ -1,3 +1,4 @@
+import OrderNotes from "../components/OrderNotes";
 import StaffDesk from "../components/StaffDesk";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -752,6 +753,13 @@ export default function Admin({ user }) {
       top: 0,
       behavior: "smooth"
     });
+  }
+
+  function duplicate(product) {
+    edit(product);
+    setEditing(null);
+    setF((cur) => ({ ...cur, name: `Copy of ${product.name || ""}`.slice(0, 120) }));
+    setSuccess("Duplicated. Change the name, photos or sizes, then save it as a new product.");
   }
 
   /* ================================
@@ -2097,6 +2105,10 @@ export default function Admin({ user }) {
                             Edit
                           </button>
 
+                          <button type="button" onClick={() => duplicate(p)}>
+                            Duplicate
+                          </button>
+
                           <button type="button" onClick={() => setLaunchTime(p)}>
                             {p.launch_at && new Date(p.launch_at).getTime() > Date.now() ? `Drops ${new Date(p.launch_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : "Schedule drop…"}
                           </button>
@@ -2350,6 +2362,7 @@ export default function Admin({ user }) {
                         <input type="checkbox" checked={picked.includes(o.id)} onChange={() => setPicked((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id]))} aria-label={`Select order ${o.id}`} />
                       </label>
                       <button type="button" className="admin-slip-btn" onClick={() => printSlip(o.id)}>PACKING SLIP</button>
+                      <OrderNotes orderId={o.id} />
                     </div>
 
 

@@ -7,6 +7,7 @@ import AdminLooks from "./AdminLooks";
 import AdminQA from "./AdminQA";
 import AdminSalesChart from "./AdminSalesChart";
 import AdminActivity from "./AdminActivity";
+import AdminCouponReport from "./AdminCouponReport";
 import { downloadCsv } from "../lib/csv";
 import AdminBulkImport from "./AdminBulkImport";
 import AdminStaff from "./AdminStaff";
@@ -471,6 +472,9 @@ export default function AdminExtras({ user }) {
         <button type="button" data-g="system" className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>
           Staff
         </button>
+        <button type="button" data-g="sales" className={tab === "couponreport" ? "active" : ""} onClick={() => setTab("couponreport")}>
+          Coupon Report
+        </button>
         <button type="button" data-g="system" className={tab === "activity" ? "active" : ""} onClick={() => setTab("activity")}>
           Activity Log
         </button>
@@ -820,6 +824,7 @@ export default function AdminExtras({ user }) {
       {tab === "community" && <AdminCommunity />}
       {tab === "qa" && <AdminQA />}
       {tab === "activity" && <AdminActivity />}
+      {tab === "couponreport" && <AdminCouponReport />}
       {tab === "import" && <AdminBulkImport />}
       {tab === "staff" && <AdminStaff />}
       {tab === "spin" && <AdminSpin />}

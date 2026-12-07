@@ -470,3 +470,25 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .asc-head strong{font:600 18px/1.1 var(--vx-font,sans-serif)}
 .asc-read{margin:10px 0 4px;font-size:12px;color:#0D0D0D;min-height:18px}
 .admin-sales-chart svg{display:block;touch-action:manipulation}
+
+/* admin: order notes */
+.order-notes{display:inline-block}
+.order-notes-box{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid #D5D9DC;background:#fff;min-width:240px;max-width:100%}
+.order-notes-box textarea{width:100%;font:inherit;padding:8px;border:1px solid #D5D9DC;box-sizing:border-box}
+.order-note-row{margin:0;font-size:13px;word-break:break-word}
+.order-note-row small{display:block;color:#6b7075;margin-top:2px}
+
+/* admin: phone-friendly layout */
+@media (max-width:720px){
+  .admin-order-tools{flex-wrap:wrap;gap:8px}
+  .admin-order-tools .order-notes{width:100%}
+  .admin-order-card,.admin-product-card{padding:12px}
+  .admin-product-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .admin-product-actions button{flex:1 1 44%;min-height:40px}
+  .admin-group-chips,.admin-extras-tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .admin-group-chips button,.admin-extras-tabs button{flex:0 0 auto;min-height:40px}
+  .admin-form input,.admin-form select,.admin-form textarea{font-size:16px}
+  .admin-bulk-bar{flex-wrap:wrap;position:sticky;bottom:0;z-index:5}
+  .admin-sales-chart{max-width:100%;overflow-x:auto}
+  table{display:block;overflow-x:auto}
+}
