@@ -492,3 +492,18 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
   .admin-sales-chart{max-width:100%;overflow-x:auto}
   table{display:block;overflow-x:auto}
 }
+
+/* ---------- Account / checkout / orders: light panels so the text can be read ---------- */
+.account-panel,.account-sidebar,.order-card,.admin-order-card,.account-auth-card,.login-form{background:#f4f5f6;color:#0d0d0d;border:1px solid var(--line);border-radius:14px}
+.checkout-page input,.checkout-page select,.checkout-page textarea,
+.account-page input,.account-page select,.account-page textarea,
+.contact-page input,.contact-page textarea,
+.login-form input,.login-form select{background:#fff;color:#0d0d0d;border:1px solid #c7ccd0}
+.account-page,.account-page p,.account-page span,.account-page h1,.account-page h2,.account-page h3,.account-page h4,.account-page label,.account-page small,.account-page li,.account-page td,.account-page th,
+.checkout-page,.checkout-page p,.checkout-page label,.checkout-page h1,.checkout-page h2,.checkout-page h3,.checkout-page small{color:#0d0d0d}
+.account-page .muted,.account-page small,.account-member-line,.account-order-meta,.checkout-page .muted{color:#4a5359}
+.account-page .text-button,.account-sidebar button{color:#0d0d0d}
+.account-sidebar button.active,.account-sidebar button:hover{color:#0d0d0d;background:#e1e4e6}
+.account-page .orange-btn,.account-page .orange-btn *{color:#fff}
+.account-page .danger-link,.account-page .notify-me-error{color:#b3261e}
+.order-status{color:#0d0d0d;font-weight:700}
