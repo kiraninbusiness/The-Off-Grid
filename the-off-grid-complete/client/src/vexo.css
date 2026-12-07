@@ -507,3 +507,11 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .account-page .orange-btn,.account-page .orange-btn *{color:#fff}
 .account-page .danger-link,.account-page .notify-me-error{color:#b3261e}
 .order-status{color:#0d0d0d;font-weight:700}
+
+/* Dark feature cards on the account page keep light text */
+.account-page .account-rewards-strip,.account-page .rewards-hero{background:#111;color:#fff}
+.account-page .account-rewards-strip *,.account-page .rewards-hero *{color:#fff}
+.account-page .account-rewards-strip p,.account-page .account-rewards-strip span,.account-page .rewards-hero p,.account-page .rewards-hero span{color:#c9cdd0}
+.account-page .account-rewards-strip .outline-btn{border-color:#fff;background:transparent;color:#fff}
+.account-page .account-rewards-strip .outline-btn:hover{background:#fff;color:#111}
+.account-page .account-rewards-strip .outline-btn:hover *{color:#111}
