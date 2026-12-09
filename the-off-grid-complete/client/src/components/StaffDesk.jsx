@@ -6,6 +6,31 @@ const NEXT = { pending: ["processing"], processing: ["shipped"], shipped: ["out_
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const when = (d) => (d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 
+// Inline answer box for one customer question (posts as "THE OFF GRID").
+function AnswerBox({ id, onDone }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const send = async (e) => {
+    e.preventDefault();
+    if (text.trim().length < 3 || busy) return;
+    setBusy(true); setErr("");
+    try {
+      await api(`/qa/questions/${id}/answers`, { method: "POST", body: JSON.stringify({ body: text.trim() }) });
+      setText(""); onDone();
+    } catch (e2) { setErr(e2.message || "Could not post the answer."); }
+    setBusy(false);
+  };
+  return (
+    <form onSubmit={send} style={{ display: "grid", gap: 6, marginTop: 8 }}>
+      <textarea rows={3} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write your answer. The customer is notified and it shows on the product page as THE OFF GRID." aria-label="Your answer" />
+      <small className="muted">{text.length}/800</small>
+      {err && <p className="notify-me-error" role="alert">{err}</p>}
+      <button type="submit" className="outline-btn" disabled={busy || text.trim().length < 3}>{busy ? "POSTING…" : "POST ANSWER"}</button>
+    </form>
+  );
+}
+
 // Limited desk for support and warehouse staff. Admins use the full Admin page.
 export default function StaffDesk({ user }) {
   const tabs = PERMS[user.role] || [];
@@ -87,7 +112,8 @@ export default function StaffDesk({ user }) {
           <article key={x.id} className="staff-card">
             <strong>{x.product_name}</strong> {x.staff_answered ? "· ANSWERED BY TEAM" : "· NEEDS AN ANSWER"}
             <p>{x.question}</p><small>{x.asker} · {when(x.created_at)}</small>
-            <a href={`/product/${x.product_id}`} target="_blank" rel="noreferrer">Open the product page to answer</a>
+            <AnswerBox id={x.id} onDone={() => setRows((cur) => cur.map((r) => (r.id === x.id ? { ...r, staff_answered: true, answer_count: (r.answer_count || 0) + 1 } : r)))} />
+            <a href={`/product/${x.product_id}`} target="_blank" rel="noreferrer">View on the product page</a>
           </article>
         ))}
       </div>
