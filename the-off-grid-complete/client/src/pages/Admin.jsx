@@ -1,4 +1,5 @@
 import OrderNotes from "../components/OrderNotes";
+import AdminToday from "../components/AdminToday";
 import StaffDesk from "../components/StaffDesk";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -1212,6 +1213,8 @@ export default function Admin({ user }) {
       {/* =================================
           MAIN STATS
       ================================= */}
+
+      <AdminToday orders={orders} products={products} />
 
       <section className="admin-stats">
 
