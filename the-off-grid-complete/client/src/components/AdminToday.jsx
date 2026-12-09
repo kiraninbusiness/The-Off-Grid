@@ -5,8 +5,19 @@ const dayKey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${x.ge
 const DONE = ["delivered", "cancelled", "shipped", "out_for_delivery", "returned", "refunded"];
 
 // Admin home strip: what happened today, what needs shipping, what is running out.
-export default function AdminToday({ orders = [], products = [] }) {
+export default function AdminToday({ summary = null, orders = [], products = [] }) {
   const d = useMemo(() => {
+    if (summary && Array.isArray(summary.days) && summary.days.length === 7) {
+      const days = summary.days.map((x) => ({ label: new Date(`${String(x.day).slice(0, 10)}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short" }), revenue: Number(x.revenue || 0) }));
+      const t = summary.days[6];
+      const y = summary.days[5];
+      const low = products.filter((p) => Number(p.stock || 0) <= 2).sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
+      return {
+        todayCount: Number(t.orders || 0), todayRev: Number(t.revenue || 0), yestRev: Number(y.revenue || 0), yestCount: Number(y.orders || 0),
+        toShip: summary.to_ship || [], toShipCount: Number(summary.to_ship_count || 0), low, days,
+        recent: summary.recent || [], weekRev: days.reduce((a, x) => a + x.revenue, 0)
+      };
+    }
     const live = orders.filter((o) => o.status !== "cancelled");
     const now = new Date();
     const keys = [];
@@ -19,8 +30,8 @@ export default function AdminToday({ orders = [], products = [] }) {
     const low = products.filter((p) => Number(p.stock || 0) <= 2).sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
     const days = perDay.map((a, i) => ({ label: new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i)).toLocaleDateString("en-IN", { weekday: "short" }), revenue: sum(a) }));
     const recent = [...orders].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 5);
-    return { todayCount: today.length, todayRev: sum(today), yestRev: sum(yest), yestCount: yest.length, toShip, low, days, recent, weekRev: sum(perDay.flat()) };
-  }, [orders, products]);
+    return { toShipCount: toShip.length, todayCount: today.length, todayRev: sum(today), yestRev: sum(yest), yestCount: yest.length, toShip, low, days, recent, weekRev: sum(perDay.flat()) };
+  }, [summary, orders, products]);
 
   const max = Math.max(1, ...d.days.map((x) => x.revenue));
   const delta = d.yestRev > 0 ? Math.round(((d.todayRev - d.yestRev) / d.yestRev) * 100) : null;
@@ -44,12 +55,12 @@ export default function AdminToday({ orders = [], products = [] }) {
         </div>
 
         <div className="admin-today-card">
-          <h4>TO PACK & SHIP <b>{d.toShip.length}</b></h4>
-          {d.toShip.length === 0 && <p className="muted">All caught up.</p>}
+          <h4>TO PACK & SHIP <b>{d.toShipCount}</b></h4>
+          {d.toShipCount === 0 && <p className="muted">All caught up.</p>}
           {d.toShip.slice(0, 6).map((o) => (
             <p key={o.id}><span>OG{String(o.id).padStart(6, "0")} · {o.name || "Customer"}</span><b>{money(o.total)}</b></p>
           ))}
-          {d.toShip.length > 6 && <small>+ {d.toShip.length - 6} more in Orders below</small>}
+          {d.toShipCount > 6 && <small>+ {d.toShipCount - 6} more in Orders below</small>}
         </div>
 
         <div className="admin-today-card">

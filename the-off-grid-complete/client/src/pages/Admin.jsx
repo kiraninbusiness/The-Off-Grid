@@ -173,6 +173,9 @@ function OrderProgress({ status }) {
 export default function Admin({ user }) {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreBusy, setMoreBusy] = useState(false);
   const [coupons, setCoupons] = useState([]);
 
   const [picked, setPicked] = useState([]);
@@ -265,6 +268,27 @@ export default function Admin({ user }) {
      LOAD DATA
   ================================ */
 
+  const ORDER_PAGE = 50;
+  function orderQuery(offset, limit = ORDER_PAGE) {
+    const p = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (orderSearch.trim()) p.set("q", orderSearch.trim());
+    if (orderFilter !== "All") p.set("status", orderFilter);
+    if (orderRange !== "all") p.set("range", orderRange);
+    return `?${p.toString()}`;
+  }
+  async function loadMoreOrders() {
+    setMoreBusy(true);
+    try {
+      const more = await api(`/orders${orderQuery(orders.length)}`);
+      const list = Array.isArray(more) ? more : [];
+      setOrders((cur) => [...cur, ...list.filter((o) => !cur.some((x) => x.id === o.id))]);
+      setHasMore(list.length === ORDER_PAGE);
+    } catch (e) {
+      setErr(e?.message || "Could not load more orders.");
+    }
+    setMoreBusy(false);
+  }
+
   async function load() {
     try {
       setLoading(true);
@@ -276,9 +300,10 @@ export default function Admin({ user }) {
         couponData
       ] = await Promise.all([
         api("/products"),
-        api("/orders"),
+        api(`/orders${orderQuery(0)}`),
         api("/coupons")
       ]);
+      api("/orders/summary").then(setSummary).catch(() => setSummary(null));
 
       setProducts(
         Array.isArray(productData)
@@ -291,6 +316,7 @@ export default function Admin({ user }) {
           ? orderData
           : []
       );
+      setHasMore(Array.isArray(orderData) && orderData.length === ORDER_PAGE);
 
       setCoupons(
         Array.isArray(couponData)
@@ -312,6 +338,25 @@ export default function Admin({ user }) {
       load();
     }
   }, [user]);
+
+  // Search, status and date filters run on the server; reload the first page when they change.
+  const firstFilterRun = useRef(true);
+  useEffect(() => {
+    if (firstFilterRun.current) { firstFilterRun.current = false; return undefined; }
+    if (user?.role !== "admin") return undefined;
+    const t = setTimeout(async () => {
+      try {
+        const rows = await api(`/orders${orderQuery(0)}`);
+        const list = Array.isArray(rows) ? rows : [];
+        setOrders(list);
+        setHasMore(list.length === ORDER_PAGE);
+        setPicked([]);
+      } catch (e) {
+        setErr(e?.message || "Could not search orders.");
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [orderSearch, orderFilter, orderRange]);
 
   /* ================================
      ACCESS CONTROL
@@ -941,61 +986,23 @@ export default function Admin({ user }) {
      ORDER FILTER
   ================================ */
 
-  const filteredOrders =
-    useMemo(() => {
-      const search =
-        orderSearch
-          .toLowerCase()
-          .trim();
-
-      return orders.filter((o) => {
-        const searchable = `
-          ${o.id || ""}
-          ${o.name || ""}
-          ${o.email || ""}
-          ${o.shipping_address || ""}
-          ${o.status || ""}
-        `.toLowerCase();
-
-        const matchesSearch =
-          !search ||
-          searchable.includes(search);
-
-        const matchesStatus =
-          orderFilter === "All" ||
-          o.status === orderFilter;
-
-        const days = { today: 0, week: 6, month: 29 }[orderRange];
-        let matchesRange = true;
-        if (days !== undefined) {
-          const from = new Date();
-          from.setHours(0, 0, 0, 0);
-          from.setDate(from.getDate() - days);
-          matchesRange = o.created_at && new Date(o.created_at) >= from;
-        }
-
-        return (
-          matchesSearch &&
-          matchesStatus &&
-          matchesRange
-        );
-      });
-    }, [
-      orders,
-      orderSearch,
-      orderFilter,
-      orderRange
-    ]);
+  // The server already applied search, status and date filters.
+  const filteredOrders = orders;
 
   // Downloads the orders currently shown (after search and status filter) as a spreadsheet file.
-  const exportOrdersCsv = () => {
+  const exportOrdersCsv = async () => {
+    let source = filteredOrders;
+    try {
+      const all = await api(`/orders${orderQuery(0, 5000)}`);
+      if (Array.isArray(all)) source = all;
+    } catch { /* fall back to what is loaded */ }
     const cell = (v) => {
       let t = String(v ?? "").replace(/\r?\n/g, " ").trim();
       if (/^[=+\-@\t]/.test(t)) t = "'" + t; // stops spreadsheet formulas in customer-typed text
       return `"${t.replace(/"/g, '""')}"`;
     };
     const head = ["Order", "Date", "Status", "Customer", "Email", "Address", "Total", "Payment method", "Payment status"];
-    const rows = filteredOrders.map((o) => [
+    const rows = source.map((o) => [
       o.id, o.created_at ? new Date(o.created_at).toLocaleString("en-IN") : "", o.status, o.name, o.email,
       o.shipping_address, o.total, o.payment_method, o.payment_status,
     ]);
@@ -1014,41 +1021,16 @@ export default function Admin({ user }) {
      DASHBOARD STATS
   ================================ */
 
-  const revenue = orders
-    .filter(
-      (o) =>
-        o.status !== "cancelled"
-    )
-    .reduce(
-      (sum, o) =>
-        sum + Number(o.total || 0),
-      0
-    );
-
-  const pending = orders.filter(
-    (o) =>
-      o.status === "pending"
-  ).length;
-
-  const processing = orders.filter(
-    (o) =>
-      o.status === "processing"
-  ).length;
-
-  const shipped = orders.filter(
-    (o) =>
-      o.status === "shipped"
-  ).length;
-
-  const delivered = orders.filter(
-    (o) =>
-      o.status === "delivered"
-  ).length;
-
-  const cancelled = orders.filter(
-    (o) =>
-      o.status === "cancelled"
-  ).length;
+  // Order totals come from the server (all orders), not from the page loaded in the browser.
+  const by = summary?.by_status || null;
+  const countOf = (st) => (by ? Number(by[st] || 0) : orders.filter((o) => o.status === st).length);
+  const revenue = summary ? Number(summary.revenue || 0) : orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const pending = countOf("pending");
+  const processing = countOf("processing");
+  const shipped = countOf("shipped");
+  const delivered = countOf("delivered");
+  const cancelled = countOf("cancelled");
+  const totalOrders = summary ? Number(summary.total || 0) : orders.length;
 
   const totalStock = products.reduce(
     (sum, p) =>
@@ -1214,7 +1196,7 @@ export default function Admin({ user }) {
           MAIN STATS
       ================================= */}
 
-      <AdminToday orders={orders} products={products} />
+      <AdminToday summary={summary} orders={orders} products={products} />
 
       <section className="admin-stats">
 
@@ -1227,7 +1209,7 @@ export default function Admin({ user }) {
           <div>
             <span>ORDERS</span>
             <strong>
-              {orders.length}
+              {totalOrders}
             </strong>
             <small>
               Total orders
@@ -2254,7 +2236,7 @@ export default function Admin({ user }) {
             <option value="month">Last 30 days</option>
           </select>
 
-          <button type="button" className="admin-refresh" onClick={exportOrdersCsv} disabled={!filteredOrders.length}>EXPORT CSV ({filteredOrders.length})</button>
+          <button type="button" className="admin-refresh" onClick={exportOrdersCsv} disabled={!filteredOrders.length}>EXPORT CSV (ALL MATCHING)</button>
 
           <button type="button" className="admin-refresh" onClick={() => setPicked(picked.length ? [] : filteredOrders.map((o) => o.id))}>{picked.length ? "CLEAR SELECTION" : "SELECT ALL SHOWN"}</button>
 
@@ -2556,6 +2538,11 @@ export default function Admin({ user }) {
 
         </div>
 
+      {hasMore && (
+          <div style={{ textAlign: "center", margin: "18px 0" }}>
+            <button type="button" className="admin-refresh" onClick={loadMoreOrders} disabled={moreBusy}>{moreBusy ? "LOADING…" : `LOAD MORE ORDERS (${orders.length} SHOWN)`}</button>
+          </div>
+        )}
       </section>
 
 
