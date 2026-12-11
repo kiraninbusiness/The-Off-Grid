@@ -630,3 +630,7 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .admin-today-card p:last-of-type{border-bottom:0}
 @media (max-width:1100px){.admin-today-grid{grid-template-columns:1fr 1fr}.admin-today-hero{grid-column:1/-1}}
 @media (max-width:640px){.admin-today-grid{grid-template-columns:1fr}}
+
+/* admin: sales report bars */
+.sales-bar{height:8px;border-radius:999px;background:#e8eaec;margin-top:10px;overflow:hidden}
+.sales-bar i{display:block;height:100%;background:#0d0d0d;border-radius:999px}
