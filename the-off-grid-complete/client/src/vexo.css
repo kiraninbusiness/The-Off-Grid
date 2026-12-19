@@ -660,3 +660,7 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 .product-gallery-main>img{object-fit:contain}
 .product-gallery-thumbs button{background:#F2F3F4}
 .product-gallery-thumbs img{object-fit:contain}
+
+/* first-order offer line under the price */
+.product-card .product-welcome{margin-top:5px;font:600 12px/1.2 var(--vx-font);color:#0A7A2F;letter-spacing:.02em}
+.topbar b{color:#C6FF3D;letter-spacing:.08em}
