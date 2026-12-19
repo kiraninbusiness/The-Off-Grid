@@ -15,6 +15,7 @@ const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const Admin = lazy(() => import("./pages/Admin"));
 const GiftCards = lazy(() => import("./pages/GiftCards"));
 const Lookbook = lazy(() => import("./pages/Lookbook"));
+const Categories = lazy(() => import("./pages/Categories"));
 const Journal = lazy(() => import("./pages/Journal"));
 const JournalPost = lazy(() => import("./pages/JournalPost"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
@@ -115,6 +116,8 @@ export default function App() {
   // New customers (signed out, or no orders yet) see the WELCOME10 offer line.
   const isNewCustomer = !user || (!ordersLoading && orders.length === 0);
   useEffect(() => { window.__offgridFirstOrder = isNewCustomer; window.dispatchEvent(new CustomEvent("offgrid:firstorder", { detail: isNewCustomer })); }, [isNewCustomer]);
+  // /categories sends people here as /?category=HOODIES#shop
+  useEffect(() => { if (location.pathname !== "/") return; const c = new URLSearchParams(location.search).get("category"); if (c) { setActiveCategory(c); setTimeout(() => scroll("shop"), 350); } }, [location.pathname, location.search]);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState("idle");
@@ -322,6 +325,7 @@ export default function App() {
   if (location.pathname === "/admin") return <Admin user={user} />;
   if (location.pathname === "/gift-cards") return <GiftCards user={user} />;
   if (location.pathname === "/lookbook") return <Lookbook products={products} />;
+  if (location.pathname === "/categories") return <Categories products={products} />;
   if (location.pathname === "/journal") return <Journal />;
   if (location.pathname.startsWith("/journal/")) return <JournalPost />;
   if (location.pathname === "/faq") return <Faq />;
@@ -373,7 +377,7 @@ export default function App() {
     <section className="vx-picks" id="categories">
       <div className="vx-sec-head">
         <div><Reveal as="span" className="vx-eyebrow">OUR TOP PICKS</Reveal><SplitHeading className="vx-h2" lines={["BUILT AROUND", "YOUR ROTATION!"]} /></div>
-        <Reveal as="p" className="vx-sec-note" delay={250}>Discover the best of our collection — designed to power your wardrobe all year round.</Reveal>
+        <Reveal as="p" className="vx-sec-note" delay={250}>Discover the best of our collection — designed to power your wardrobe all year round.</Reveal><button type="button" className="vx-link" onClick={() => navigate("/categories")}>SEE ALL CATEGORIES <ArrowUpRight size={14} /></button>
       </div>
       <div className="vx-picks-grid">
         {[["TEES", "T-SHIRTS", 0], ["SHIRTS", "SHIRTS", 1], ["BOTTOMS", "BOTTOMS", 2], ["HOODIES", "HOODIES", 3]].map(([title, cat, i]) => (

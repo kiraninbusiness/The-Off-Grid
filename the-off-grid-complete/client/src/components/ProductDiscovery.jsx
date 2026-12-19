@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { SlidersHorizontal, X, ChevronDown, Search, Sparkles } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { SlidersHorizontal, X, ChevronDown, Search, Sparkles, Shirt, Footprints, Tag, LayoutGrid, ArrowUpDown } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { fuzzyMatches } from "../lib/fuzzy";
 
@@ -8,6 +8,9 @@ const PRICES = ["ALL", "UNDER 1500", "1500-2500", "2500-3500", "3500+"];
 const QUICK_TABS = ["ALL", "NEW", "BESTSELLERS", "SALE"];
 const STOCKS = ["ALL", "IN STOCK", "LOW STOCK", "SOLD OUT"];
 const SIZES = ["ALL", "XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36", "ONE SIZE"];
+
+const catIcon = (c) => /shirt|tee|top|hood|jacket/i.test(c) ? Shirt : /foot|shoe|sneak|slide/i.test(c) ? Footprints : /^all$/i.test(c) ? LayoutGrid : Tag;
+const titleCase = (c) => /^all$/i.test(c) ? "All" : String(c).charAt(0).toUpperCase() + String(c).slice(1).toLowerCase();
 
 const salePercent = (p) => {
   const oldPrice = Number(p.old_price || 0);
@@ -40,6 +43,10 @@ export default function ProductDiscovery({ products = [], add, wishlist = [], to
   const [quickTab, setQuickTab] = useState("ALL");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(12);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [barVisible, setBarVisible] = useState(false);
+  const rootRef = useRef(null);
+  useEffect(() => { const el = rootRef.current; if (!el || typeof IntersectionObserver === "undefined") return undefined; const io = new IntersectionObserver(([e]) => setBarVisible(e.isIntersecting), { threshold: 0.05 }); io.observe(el); return () => io.disconnect(); }, []);
 
   useEffect(() => setCategory(initialCategory || "ALL"), [initialCategory]);
 
@@ -104,7 +111,7 @@ export default function ProductDiscovery({ products = [], add, wishlist = [], to
   const setQuick = (tab) => { setQuickTab(tab); if (tab === "NEW") setSort("NEWEST"); else if (tab === "BESTSELLERS") setSort("BESTSELLERS"); else if (tab === "SALE") setSort("SALE"); else setSort("FEATURED"); if (tab === "SALE") setSaleOnly(true); else setSaleOnly(false); };
 
   return (
-    <div className="product-discovery">
+    <div className="product-discovery" ref={rootRef}>
       <div className="discovery-intro">
         <div><span>02 / NEW DROP</span><h2>EVERYDAY <em>ESSENTIALS.</em></h2></div>
         <p>BUILT FOR REPEAT WEAR.</p>
@@ -112,6 +119,10 @@ export default function ProductDiscovery({ products = [], add, wishlist = [], to
 
       <div className="discovery-quick-tabs" role="tablist" aria-label="Collection filters">
         {QUICK_TABS.map((tab) => <button key={tab} type="button" className={quickTab === tab ? "active" : ""} onClick={() => setQuick(tab)}>{tab}</button>)}
+      </div>
+
+      <div className="discovery-chips" role="tablist" aria-label="Categories">
+        {categories.map((c) => { const Icon = catIcon(c); return <button key={c} type="button" role="tab" aria-selected={category === c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}><Icon size={17} />{titleCase(c)}</button>; })}
       </div>
 
       <div className="discovery-toolbar">
@@ -137,6 +148,12 @@ export default function ProductDiscovery({ products = [], add, wishlist = [], to
       <div className="discovery-results-head"><span>{hasSearch ? <><Search size={13} /> SEARCH RESULTS FOR “{searchText}”</> : quickTab === "NEW" ? "NEW ARRIVALS" : quickTab === "BESTSELLERS" ? "BESTSELLERS" : quickTab === "SALE" || saleOnly ? "SALE EDIT" : "THE OFF GRID COLLECTION"}</span><strong>{result.length} {result.length === 1 ? "PRODUCT" : "PRODUCTS"}</strong></div>
 
       {result.length ? <><div className="products discovery-grid">{result.slice(0, visibleCount).map((product) => <ProductCard key={product.id} p={product} add={add} wish={wishlist} toggle={toggle} />)}</div>{visibleCount < result.length && <div className="discovery-load-more"><span>SHOWING {Math.min(visibleCount, result.length)} OF {result.length}</span><div className="discovery-progress"><i style={{width:`${Math.min(100, visibleCount / result.length * 100)}%`}} /></div><button type="button" onClick={() => setVisibleCount((count) => Math.min(result.length, count + 12))}>LOAD MORE <span>+12</span></button></div>}</> : <div className="discovery-empty"><Sparkles size={18} /><span>NO MATCHES</span><h3>NOTHING HERE.</h3><p>Try clearing a filter or searching for another piece.</p><button type="button" onClick={clearAll}>VIEW ALL PRODUCTS</button></div>}
+      {barVisible && <div className="discovery-bar" role="group" aria-label="Sort and filter">
+        <button type="button" onClick={() => setSortOpen(true)} aria-label="Sort"><ArrowUpDown size={19} /><span><b>SORT</b><small>{sort[0] + sort.slice(1).toLowerCase()}</small></span></button>
+        <i aria-hidden="true" />
+        <button type="button" onClick={() => setMobileOpen(true)} aria-label="Filter"><SlidersHorizontal size={19} /><span><b>FILTER{activeFilters ? ` (${activeFilters})` : ""}</b></span></button>
+      </div>}
+      {sortOpen && <div className="discovery-drawer-backdrop sort-sheet" onClick={(e) => e.target === e.currentTarget && setSortOpen(false)}><aside className="discovery-drawer sort-drawer"><div className="discovery-drawer-head"><strong>SORT BY</strong><button type="button" onClick={() => setSortOpen(false)} aria-label="Close sort"><X /></button></div>{SORTS.map((s) => <button key={s} type="button" className={`sort-option${sort === s ? " active" : ""}`} onClick={() => { setSort(s); if (s === "BESTSELLERS") { setQuickTab("BESTSELLERS"); setSaleOnly(false); } else if (s === "SALE") { setQuickTab("SALE"); setSaleOnly(true); } else { setQuickTab("ALL"); setSaleOnly(false); } setSortOpen(false); }}>{s}</button>)}</aside></div>}
       <div className="shop-count">SHOWING <strong>{Math.min(visibleCount, result.length)}</strong> OF <strong>{result.length}</strong> MATCHING PRODUCTS · {products.length} IN STORE</div>
     </div>
   );
