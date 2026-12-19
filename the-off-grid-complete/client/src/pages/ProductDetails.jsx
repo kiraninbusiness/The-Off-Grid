@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {trackViewItem} from "../lib/tracking";
 import {Link,useNavigate} from "react-router-dom";
-import {ArrowLeft,Heart,ShoppingBag,Truck,ShieldCheck,RotateCcw,Minus,Plus,Bell,ZoomIn,Check,ChevronLeft,ChevronRight,Ruler,Share2,Copy} from "lucide-react";
+import {ArrowLeft,Heart,ShoppingBag,Truck,ShieldCheck,RotateCcw,Minus,Plus,Bell,ZoomIn,Check,ChevronLeft,ChevronRight,Ruler,Share2,Copy,ChevronDown} from "lucide-react";
 import SpinViewer from "../components/SpinViewer";
 import DropCountdownBox from "../components/DropCountdownBox";
 import SizeGuideModal from "../components/SizeGuideModal";
@@ -83,6 +83,8 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
  const discount=product.old_price?Math.round((Number(product.old_price)-Number(product.price))/Number(product.old_price)*100):0;
  const related=products.filter(p=>String(p.id)!==String(product.id)).sort((a,b)=>(a.category===product.category?0:1)-(b.category===product.category?0:1)).slice(0,3);
  const addNow=()=>{if(!product.stock)return;if(sizes.length&&!size){alert("PLEASE SELECT A SIZE");return}if(hasVariants&&selectedVariantStock<=0){alert("THIS SIZE/COLOR IS OUT OF STOCK");return}for(let i=0;i<qty;i++)add({...product,stock:hasVariants?selectedVariantStock:product.stock,selectedSize:size||null,selectedColor:color||null});if(openCart)openCart();else nav("/checkout")};
+ const soldOutNow=!product.stock||(hasVariants&&size&&selectedVariantStock<=0);
+ const stickyTap=()=>{if(soldOutNow)return;if(sizes.length&&!size){document.querySelector(".product-size-section")?.scrollIntoView({behavior:"smooth",block:"center"});return}addNow()};
  const shareProduct=async()=>{
   const url=`${window.location.origin}${productUrl(product)}`;
   try{
@@ -118,9 +120,14 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
     <div className="product-benefits"><div><Truck/><b>FAST SHIPPING<small>Across India</small></b></div><div><ShieldCheck/><b>QUALITY FIRST<small>Every piece checked</small></b></div><div><RotateCcw/><b>EASY RETURNS<small>Simple & transparent</small></b></div></div>
    </div>
   </main>
-  <section className="product-details-extra product-story-grid"><div><span>THE OFF GRID / DETAILS</span><h2>BUILT FOR<br/><em>REPEAT WEAR.</em></h2></div><div><p>{product.description}</p><div className="product-detail-points">{(product.details||[]).map(x=><div key={x}>✓ {x}</div>)}</div><p><strong>MATERIAL</strong><br/>{product.material||"Premium fabric selected for everyday wear."}</p></div></section>
+  <section className="product-details-extra pd-accordions">
+   <details open><summary>DESCRIPTION & DETAILS<ChevronDown size={18}/></summary><div className="pd-acc-body"><p>{product.description}</p>{(product.details||[]).length>0&&<div className="product-detail-points">{(product.details||[]).map(x=><div key={x}>✓ {x}</div>)}</div>}</div></details>
+   <details><summary>MATERIAL & CARE<ChevronDown size={18}/></summary><div className="pd-acc-body"><p><strong>MATERIAL</strong><br/>{product.material||"Premium fabric selected for everyday wear."}</p>{product.care_instructions&&<p><strong>CARE</strong><br/>{product.care_instructions}</p>}</div></details>
+   <details><summary>DELIVERY, RETURNS & PAYMENT<ChevronDown size={18}/></summary><div className="pd-acc-body"><p>Fast shipping across India. Easy returns and exchanges, see our <Link to="/returns-policy">return policy</Link>. Pay by UPI, cards, net banking or cash on delivery.</p></div></details>
+  </section>
   <CompleteTheLook current={{...product,selectedSize:size,selectedColor:color}} products={products} selectedSize={size}/>
   <ProductQA productId={product.id} user={user}/><ProductReviews productId={product.id} user={user}/><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><div className="product-details-bottom"><button onClick={()=>nav("/")}>← CONTINUE SHOPPING</button></div>
+    {!upcoming&&<div className="pd-sticky-bar" role="region" aria-label="Quick add to bag"><div className="pd-sticky-price"><strong>{money(product.price)}</strong>{product.old_price&&<del>{money(product.old_price)}</del>}</div><button type="button" className="pd-sticky-add" disabled={soldOutNow} onClick={stickyTap}>{soldOutNow?"SOLD OUT":(sizes.length&&!size?"SELECT SIZE":"ADD TO BAG")}<ShoppingBag size={17}/></button></div>}
   {guide&&<SizeGuideModal onClose={()=>setGuide(false)} product={product}/>} {finder&&<SizeFinderModal onClose={()=>setFinder(false)} sizes={sizes} onSelect={s=>{setSize(s);setFinder(false)}}/>} {zoom&&<div className="product-zoom-overlay" onClick={e=>e.target===e.currentTarget&&setZoom(false)}><button onClick={()=>setZoom(false)}>CLOSE ×</button><img src={images[imageIndex]} alt={product.name}/></div>}
  </div>;
 }

@@ -714,3 +714,25 @@ input::placeholder,textarea::placeholder{color:#6b7479;opacity:1}
 
 /* home hero: full width on phones */
 @media (max-width:640px){.vx-hero{margin-left:0;margin-right:0;border-radius:0}}
+
+/* ===== Product page: accordions, sticky buy bar; footer trust row ===== */
+.pd-accordions{max-width:900px;margin:0 auto;padding:8px 5% 24px}
+.pd-accordions details{border-bottom:1px solid var(--line,#D5D9DC)}
+.pd-accordions summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:18px 0;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;color:#0D0D0D}
+.pd-accordions summary::-webkit-details-marker{display:none}
+.pd-accordions summary svg{transition:transform .2s}
+.pd-accordions details[open] summary svg{transform:rotate(180deg)}
+.pd-acc-body{padding:0 0 18px;font-size:14px;line-height:1.6;color:#33383B}
+.pd-acc-body p{margin:0 0 10px}
+.pd-acc-body a{color:#0D0D0D;text-decoration:underline}
+.pd-sticky-bar{display:none}
+@media (max-width:900px){
+ .pd-sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #D5D9DC}
+ .pd-sticky-price{display:flex;flex-direction:column;line-height:1.15}
+ .pd-sticky-price strong{font-size:17px;color:#0D0D0D}
+ .pd-sticky-price del{font-size:12px;color:#7a8084}
+ .pd-sticky-add{flex:1;max-width:220px;height:46px;border:0;background:#0D0D0D;color:#C6FF3D;font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.08em;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+ .pd-sticky-add:disabled{background:#9aa0a4;color:#fff}
+ .product-details-page{padding-bottom:76px}
+}
+.footer-trust{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;padding:18px 5%;border-top:1px solid rgba(255,255,255,.14);font-size:10px;letter-spacing:.12em;opacity:.8}
