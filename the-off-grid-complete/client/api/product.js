@@ -50,6 +50,6 @@ export default async function handler(req, res) {
     }
   } catch { /* fall through to the plain page */ }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=60");
   res.status(200).send(html);
 }
