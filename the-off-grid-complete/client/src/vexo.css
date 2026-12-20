@@ -798,3 +798,31 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
 .cart-drawer-item img,.checkout-item img,.related-card-image,.related-card-image img,.complete-look-image img,.quick-view-image img,.recently-viewed-image img,.lookbook-product-card img,.wishlist-card img,.order-item img,.orders-page img.order-thumb,.account-order img{object-fit:contain!important;object-position:center;background:#F2F3F4}
 .cart-drawer-item img,.checkout-item img{padding:0}
 .related-card-image,.complete-look-image,.quick-view-image{background:#F2F3F4}
+
+/* ===== Hover: the main photo never disappears; the 2nd photo fades in only once it has loaded ===== */
+.product-card:hover .product-card-image>img:first-child,.product-card:hover .product-image img:first-child{opacity:1!important}
+.product-card .product-card-image .product-hover-image{opacity:0!important;background:#F2F3F4!important;mix-blend-mode:normal!important;position:absolute;inset:0;transition:opacity .35s ease}
+.product-card:hover .product-card-image .product-hover-image.is-ready{opacity:1!important}
+
+/* ===== Shop grid: clean catalogue (5 across on desktop, 2 on phones, tight gaps, flat tiles, tiny "+" add) ===== */
+.discovery-grid.products{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:1500px;margin-left:auto;margin-right:auto}
+@media (max-width:1200px){.discovery-grid.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.discovery-grid.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.discovery-grid .product-card{border-radius:0;border:0;background:transparent;box-shadow:none!important;transform:none!important;overflow:visible}
+.discovery-grid .product-card .product-image-wrap{aspect-ratio:5/7;background:#F2F3F4;border-radius:0}
+.discovery-grid .product-card .product-category,.discovery-grid .product-card .product-meta,.discovery-grid .product-card .product-flip-btn,.discovery-grid .product-card .product-color-preview small{display:none}
+.discovery-grid .product-card .product-content{position:relative;padding:8px 40px 14px 8px}
+.discovery-grid .product-card h3{font-family:var(--vx-font);font-weight:400;font-size:14px;letter-spacing:0;text-transform:none;line-height:1.3;margin:0 0 4px}
+.discovery-grid .product-card .product-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.discovery-grid .product-card .product-price strong{font-size:14px;font-weight:700}
+.discovery-grid .product-card .product-price del{font-size:12px;color:#7a8084}
+.discovery-grid .product-card .product-welcome{font-size:11px}
+.discovery-grid .product-card .product-color-preview{display:flex;gap:4px;margin-top:6px}
+.discovery-grid .product-card .product-color-preview span{width:9px;height:9px;border-radius:0;border:0}
+.discovery-grid .product-card .product-add-button{position:absolute;right:6px;top:6px;width:30px;height:30px;min-height:0;padding:0;border:0;background:transparent;color:#0D0D0D;font-size:0;display:flex;align-items:center;justify-content:center;border-radius:0}
+.discovery-grid .product-card .product-add-button svg{display:none}
+.discovery-grid .product-card .product-add-button::after{content:"+";font-family:var(--vx-display);font-size:24px;font-weight:400;line-height:1}
+.discovery-grid .product-card .product-add-button.added::after{content:"✓";font-size:16px}
+.discovery-grid .product-card .product-add-button:disabled::after{content:"×";color:#9aa0a4}
+.discovery-grid .product-card .product-add-button:hover:not(:disabled){background:transparent;color:#0D0D0D;transform:scale(1.15)}
+.discovery-grid .product-card .wishlist-button{background:transparent;border:0;box-shadow:none;color:#0D0D0D;top:8px;right:8px}
