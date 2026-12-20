@@ -881,3 +881,10 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
  .pd-photo-grid .pd-photo:only-child{max-width:760px;margin:0 auto}
  .product-details-premium{max-width:1500px;margin:0 auto}
 }
+
+/* ===== Product page: header back button must not use the global dark button style; single photo fits the screen ===== */
+.product-details-page .product-back{background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;padding:0!important;color:#0D0D0D!important;display:inline-flex;align-items:center;gap:8px}
+.product-details-page .product-back svg{color:#0D0D0D}
+@media (min-width:901px){
+ .pd-photo-grid .pd-photo:only-child{max-width:620px;max-height:calc(100vh - 90px);aspect-ratio:4/5}
+}
