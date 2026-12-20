@@ -778,3 +778,18 @@ footer h4{color:#FFFFFF;letter-spacing:.14em}
 
 /* quieter motion for people who ask for it */
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Every catalogue photo sits whole inside its frame (no crop, no mismatched bands) ===== */
+.product-card .product-image-wrap{background:#F2F3F4}
+.product-card .product-image,.product-card .product-image img,.product-card .product-hover-image{background:transparent!important;object-fit:contain!important;object-position:center!important;width:100%;height:100%}
+.product-card .product-image img{padding:0;mix-blend-mode:multiply}
+.related-card-image img,.quick-view-image img,.vx-picks-grid img.product-photo{object-fit:contain!important}
+
+/* ===== Typography: Space Grotesk for headings/prices/buttons, DM Sans for text (same pairing as the app) ===== */
+:root{--vx-font:"DM Sans","Helvetica Neue",Arial,sans-serif;--vx-display:"Space Grotesk","DM Sans",Arial,sans-serif}
+body{font-family:var(--vx-font)}
+h1,h2,h3,h4,.vx-h2,.vx-split,.vx-hero-title,.vx-statement-title,.section-title,.product-details-info h1,.product-card h3,.product-price strong,.product-details-price strong,.orange-btn,.product-detail-add,.product-add-button,.vx-pill,.vx-link,.vx-eyebrow,.footer-grid h4,.navbar button,.nav-left button,.nav-right button{font-family:var(--vx-display)}
+h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.product-card h3{font-weight:500;letter-spacing:.06em}
+.product-price strong,.product-details-price strong{font-weight:700}
+.app .logo strong,.app footer .footer-brand strong{font-family:var(--vx-display);font-weight:700;letter-spacing:-.04em}
