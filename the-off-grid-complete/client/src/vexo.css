@@ -826,3 +826,29 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
 .discovery-grid .product-card .product-add-button:disabled::after{content:"×";color:#9aa0a4}
 .discovery-grid .product-card .product-add-button:hover:not(:disabled){background:transparent;color:#0D0D0D;transform:scale(1.15)}
 .discovery-grid .product-card .wishlist-button{background:transparent;border:0;box-shadow:none;color:#0D0D0D;top:8px;right:8px}
+
+/* ===== Product page: catalogue layout (big photo left, clean buy column right) ===== */
+.pd-tax{display:block;margin:4px 0 14px;font-size:12px;color:#7a8084;letter-spacing:0}
+.pd-offer{background:#F4F1F1;padding:14px 16px;margin:0 0 20px;max-width:440px}
+.pd-offer-code{display:inline-block;background:#F4B3A6;color:#0D0D0D;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 8px}
+.pd-offer p{margin:10px 0 0;font-size:13px;color:#33383B}
+@media (min-width:901px){
+ .product-details-premium{grid-template-columns:minmax(0,1.3fr) minmax(380px,.8fr);align-items:start;gap:0;min-height:0}
+ .product-details-info{padding:26px 5% 40px 4%;position:sticky;top:0}
+ .product-details-number,.product-details-category,.product-details-specs,.product-details-description,.product-stock,.fit-helper{display:none}
+ .product-details-info h1{font-family:var(--vx-font);font-weight:400;font-size:22px;letter-spacing:0;line-height:1.25;text-transform:none;margin:0 0 6px}
+ .product-details-price{display:flex;align-items:baseline;gap:10px}
+ .product-details-price strong{font-size:24px;font-weight:700}
+ .product-details-price del{font-size:14px;color:#7a8084}
+ .product-details-price span{font-size:12px;font-weight:700;color:#B42318;background:transparent;padding:0}
+ .product-size-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;letter-spacing:.02em}
+ .product-size-buttons{display:flex;flex-wrap:wrap;gap:0}
+ .product-size-buttons button{min-width:54px;height:46px;border:1px solid #D5D9DC;margin:0 -1px 0 0;border-radius:0;background:#fff;font-size:14px;color:#0D0D0D}
+ .product-size-buttons button.active{background:#0D0D0D;color:#fff;border-color:#0D0D0D;position:relative;z-index:1}
+ .product-size-buttons button.size-sold-out{color:#B8BDC1;text-decoration:line-through}
+ .product-buy-row{margin-top:18px}
+ .product-detail-add{width:100%;height:50px;border-radius:0;background:#0D0D0D;color:#fff;font-size:14px;letter-spacing:.04em;justify-content:center}
+ .product-detail-add svg{display:none}
+ .product-detail-add:hover:not(:disabled){background:#0D0D0D;color:#fff;opacity:.88}
+ .product-benefits{margin-top:22px}
+}
