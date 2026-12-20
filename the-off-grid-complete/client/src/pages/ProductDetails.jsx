@@ -104,7 +104,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
  return <div className="product-details-page">
   <header className="product-details-header"><button className="product-back" onClick={()=>nav(-1)}><ArrowLeft size={18}/> BACK TO SHOP</button><Link to="/" className="product-details-logo"><small>THE</small><strong>OFF<em>GRID</em></strong></Link><span>PRODUCT / {String(product.id).padStart(2,"0")}</span></header>
   <main className="product-details-main product-details-premium">
-   <div className="product-gallery">
+   <div className={`product-gallery${images.length>1||product.video?" pd-multi":""}`}>
     <div className="product-gallery-thumbs">{images.map((src,i)=><button key={src+i} className={i===imageIndex?"active":""} onClick={()=>setImageIndex(i)}><img src={src} alt={`${product.name} view ${i+1}`}/></button>)}{product.video&&<button className={imageIndex==="video"?"active":""} onClick={()=>setImageIndex("video")}><span className="video-thumb-badge">▶</span></button>}</div>
     <SpinViewer frames={product.spin_images}/>
     <div className="pd-photo-grid">{images.map((src,i)=><button type="button" key={src+i} className="pd-photo" onClick={()=>{setImageIndex(i);setZoom(true)}} aria-label={`Zoom photo ${i+1}`}><img src={src} alt={`${product.name} view ${i+1}`} loading={i<2?"eager":"lazy"}/></button>)}{product.video&&<div className="pd-photo pd-photo-video"><video src={product.video} controls muted loop playsInline/></div>}</div>
