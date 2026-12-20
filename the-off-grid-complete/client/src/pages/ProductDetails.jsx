@@ -12,6 +12,7 @@ import RelatedProducts from "../components/RelatedProducts";
 import RecentlyViewed,{trackRecentlyViewed} from "../components/RecentlyViewed";
 import DeliveryCheck from "../components/DeliveryCheck";
 import CompleteTheLook from "../components/CompleteTheLook";
+import ProductFooter from "../components/ProductFooter";
 import {api} from "../api";
 import {PRODUCTS} from "../data/products.js";
 import {productUrl} from "../utils/productUrl";
@@ -102,7 +103,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
  const notifyMe=async e=>{e.preventDefault();if(!/^\S+@\S+\.\S+$/.test(notifyEmail.trim())){setNotifyStatus("error");return}setNotifyStatus("loading");try{await api(`/products/${product.id}/notify`,{method:"POST",body:JSON.stringify({email:notifyEmail.trim(),size:size||null,color:color||null})});setNotifyStatus("success")}catch{setNotifyStatus("error")}};
  const prev=()=>setImageIndex(i=>(i-1+images.length)%images.length),next=()=>setImageIndex(i=>(i+1)%images.length);
  return <div className="product-details-page">
-  <header className="product-details-header"><button className="product-back" onClick={()=>nav(-1)}><ArrowLeft size={18}/> BACK TO SHOP</button><Link to="/" className="product-details-logo"><small>THE</small><strong>OFF<em>GRID</em></strong></Link><span>PRODUCT / {String(product.id).padStart(2,"0")}</span></header>
+  <header className="product-details-header"><button className="product-back" onClick={()=>nav(-1)} aria-label="Back" title="Back"><ArrowLeft size={22}/></button><Link to="/" className="product-details-logo"><small>THE</small><strong>OFF<em>GRID</em></strong></Link><span>PRODUCT / {String(product.id).padStart(2,"0")}</span></header>
   <main className="product-details-main product-details-premium">
    <div className={`product-gallery${images.length>1||product.video?" pd-multi":""}`}>
     <div className="product-gallery-thumbs">{images.map((src,i)=><button key={src+i} className={i===imageIndex?"active":""} onClick={()=>setImageIndex(i)}><img src={src} alt={`${product.name} view ${i+1}`}/></button>)}{product.video&&<button className={imageIndex==="video"?"active":""} onClick={()=>setImageIndex("video")}><span className="video-thumb-badge">▶</span></button>}</div>
@@ -130,7 +131,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
    <details><summary>DELIVERY, RETURNS & PAYMENT<ChevronDown size={18}/></summary><div className="pd-acc-body"><p>Fast shipping across India. Easy returns and exchanges, see our <Link to="/returns-policy">return policy</Link>. Pay by UPI, cards, net banking or cash on delivery.</p></div></details>
   </section>
   <CompleteTheLook current={{...product,selectedSize:size,selectedColor:color}} products={products} selectedSize={size}/>
-  <ProductQA productId={product.id} user={user}/><ProductReviews productId={product.id} user={user}/><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><div className="product-details-bottom"><button onClick={()=>nav("/")}>← CONTINUE SHOPPING</button></div>
+  <ProductQA productId={product.id} user={user}/><ProductReviews productId={product.id} user={user}/><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><ProductFooter/>
     {!upcoming&&<div className="pd-sticky-bar" role="region" aria-label="Quick add to bag"><div className="pd-sticky-price"><strong>{money(product.price)}</strong>{product.old_price&&<del>{money(product.old_price)}</del>}</div><button type="button" className="pd-sticky-add" disabled={soldOutNow} onClick={stickyTap}>{soldOutNow?"SOLD OUT":(sizes.length&&!size?"SELECT SIZE":"ADD TO BAG")}<ShoppingBag size={17}/></button></div>}
   {guide&&<SizeGuideModal onClose={()=>setGuide(false)} product={product}/>} {finder&&<SizeFinderModal onClose={()=>setFinder(false)} sizes={sizes} onSelect={s=>{setSize(s);setFinder(false)}}/>} {zoom&&<div className="product-zoom-overlay" onClick={e=>e.target===e.currentTarget&&setZoom(false)}><button onClick={()=>setZoom(false)}>CLOSE ×</button><img src={images[imageIndex]} alt={product.name}/></div>}
  </div>;
