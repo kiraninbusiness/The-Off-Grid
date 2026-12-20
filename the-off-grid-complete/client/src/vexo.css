@@ -793,3 +793,8 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
 .product-card h3{font-weight:500;letter-spacing:.06em}
 .product-price strong,.product-details-price strong{font-weight:700}
 .app .logo strong,.app footer .footer-brand strong{font-family:var(--vx-display);font-weight:700;letter-spacing:-.04em}
+
+/* ===== Whole photo everywhere a product picture appears (cart, checkout, recommendations, quick view, orders, wishlist, lookbook) ===== */
+.cart-drawer-item img,.checkout-item img,.related-card-image,.related-card-image img,.complete-look-image img,.quick-view-image img,.recently-viewed-image img,.lookbook-product-card img,.wishlist-card img,.order-item img,.orders-page img.order-thumb,.account-order img{object-fit:contain!important;object-position:center;background:#F2F3F4}
+.cart-drawer-item img,.checkout-item img{padding:0}
+.related-card-image,.complete-look-image,.quick-view-image{background:#F2F3F4}
