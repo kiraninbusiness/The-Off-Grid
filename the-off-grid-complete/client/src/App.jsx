@@ -117,6 +117,7 @@ export default function App() {
   const isNewCustomer = !user || (!ordersLoading && orders.length === 0);
   useEffect(() => { window.__offgridFirstOrder = isNewCustomer; window.dispatchEvent(new CustomEvent("offgrid:firstorder", { detail: isNewCustomer })); }, [isNewCustomer]);
   // /categories sends people here as /?category=HOODIES#shop
+  useEffect(() => { if (location.pathname === "/checkout") setCartOpen(false); }, [location.pathname]);
   useEffect(() => { if (location.pathname !== "/") return; const c = new URLSearchParams(location.search).get("category"); if (c) { setActiveCategory(c); setTimeout(() => scroll("shop"), 350); } }, [location.pathname, location.search]);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [newsletterEmail, setNewsletterEmail] = useState("");

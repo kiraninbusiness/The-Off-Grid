@@ -852,3 +852,16 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
  .product-detail-add:hover:not(:disabled){background:#0D0D0D;color:#fff;opacity:.88}
  .product-benefits{margin-top:22px}
 }
+
+/* ===== Product page: two-column photo grid on desktop, BUY NOW ===== */
+.pd-photo-grid{display:none}
+.product-buy-now{display:block;width:100%;height:50px;margin-top:10px;background:#fff;color:#0D0D0D;border:1px solid #0D0D0D;border-radius:0;font-family:var(--vx-display);font-size:14px;letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s}
+.product-buy-now:hover{background:#0D0D0D;color:#fff}
+@media (min-width:901px){
+ .product-gallery{display:block}
+ .product-gallery .product-gallery-thumbs,.product-gallery .product-gallery-main,.product-gallery .product-gallery-video{display:none!important}
+ .pd-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .pd-photo-grid .pd-photo{position:relative;border:0;padding:0;background:#F2F3F4;aspect-ratio:4/5;cursor:zoom-in;overflow:hidden}
+ .pd-photo-grid .pd-photo img,.pd-photo-grid .pd-photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+ .pd-photo-grid .pd-photo:only-child{grid-column:1/-1}
+}
