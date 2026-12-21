@@ -130,7 +130,7 @@ export default function ProductDetails({product,products=PRODUCTS,add,wishlist=[
    </div>
   </main>
   <CompleteTheLook current={{...product,selectedSize:size,selectedColor:color}} products={products} selectedSize={size}/>
-  <ProductQA productId={product.id} user={user}/><div id="pd-reviews"><ProductReviews productId={product.id} user={user}/></div><RelatedProducts current={product} products={related}/><RecentlyViewed current={product} products={products}/><ProductFooter product={product} products={products}/>
+  <ProductQA productId={product.id} user={user}/><div id="pd-reviews"><ProductReviews productId={product.id} user={user}/></div><RelatedProducts current={product} products={products} wishlist={wishlist} toggle={toggle}/><RecentlyViewed current={product} products={products}/><ProductFooter product={product} products={products}/>
     {!upcoming&&<div className="pd-sticky-bar" role="region" aria-label="Quick add to bag"><div className="pd-sticky-price"><strong>{money(product.price)}</strong>{product.old_price&&<del>{money(product.old_price)}</del>}</div><button type="button" className="pd-sticky-add" disabled={soldOutNow} onClick={stickyTap}>{soldOutNow?"SOLD OUT":(sizes.length&&!size?"SELECT SIZE":"ADD TO BAG")}<ShoppingBag size={17}/></button></div>}
   {guide&&<SizeGuideModal onClose={()=>setGuide(false)} product={product}/>} {finder&&<SizeFinderModal onClose={()=>setFinder(false)} sizes={sizes} onSelect={s=>{setSize(s);setFinder(false)}}/>} {zoom&&<div className="product-zoom-overlay" onClick={e=>e.target===e.currentTarget&&setZoom(false)}><button onClick={()=>setZoom(false)}>CLOSE ×</button><img src={images[imageIndex]} alt={product.name}/></div>}
  </div>;

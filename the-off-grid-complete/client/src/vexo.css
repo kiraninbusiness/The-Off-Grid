@@ -950,3 +950,21 @@ footer.pf .pf-top{color:#fff!important}
 footer.pf a{display:flex}
 footer.pf .pf-bottom a{display:inline}
 @media (max-width:900px){footer.pf{margin-bottom:64px!important}}
+
+/* ===== "You may also like": flat 5-across catalogue row ===== */
+.product-details-page .related-products{padding-left:4%!important;padding-right:4%!important;border-top:0}
+.related-products-head h2{margin:0 0 26px;font-family:var(--vx-display);font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.03em;text-transform:uppercase}
+.related-products-head h2 span{display:block;font-weight:300}
+.related-products-head h2 strong{display:block;font-weight:700}
+.related-products-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+@media (max-width:1200px){.related-products-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.related-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.related-products-grid .related-card-image{position:relative;height:auto;aspect-ratio:5/7;background:#F2F3F4}
+.related-products-grid .related-card-image img{object-fit:contain!important}
+.related-heart{position:absolute;top:8px;right:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#0D0D0D;cursor:pointer;border-radius:50%}
+.related-heart.active{color:#E0342B}
+.related-products-grid .related-card-info{padding:8px 8px 14px}
+.related-products-grid .related-card-info h4{font-family:var(--vx-font);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;margin:0 0 4px}
+.related-products-grid .related-card-price{font-size:14px;gap:8px;position:relative;padding-right:28px}
+.related-products-grid .related-card-price del{font-size:12px}
+.related-plus{position:absolute;right:2px;top:-6px;font-size:24px;line-height:1;font-weight:300}
