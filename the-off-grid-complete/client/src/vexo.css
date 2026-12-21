@@ -906,3 +906,47 @@ h1,h2,.vx-hero-title,.vx-statement-title{font-weight:700;letter-spacing:-.035em;
 @media (max-width:900px){.pf{padding:36px 6% 0;margin-bottom:64px}.pf-grid{grid-template-columns:1fr 1fr;gap:28px 18px}.pf-grid>div:last-child{grid-column:1/-1}.pf-bottom{flex-direction:column}}
 .product-details-page .product-back{width:40px!important;height:40px;justify-content:center;border-radius:50%!important}
 .product-details-page .product-back:hover{background:#F2F3F4!important}
+
+/* ===== Footer to match the reference (big spaced columns, "more" link row, Most Searched, back-to-top) ===== */
+.pf-more{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 52px;padding:46px 4% 40px;background:#fff}
+.pf-more a{font-family:var(--vx-display);font-size:15px;letter-spacing:.14em;color:#0D0D0D;text-decoration:none;text-transform:uppercase}
+.pf-more a:hover{opacity:.55}
+.pf{position:relative;padding-top:64px;margin-top:0}
+.pf h4{font-size:18px;margin-bottom:26px}
+.pf a{font-size:16px;padding:8px 0}
+.pf-most{margin-top:34px}
+.pf-most summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:16px}
+.pf-most summary::-webkit-details-marker{display:none}
+.pf-most[open] summary svg{transform:rotate(180deg)}
+.pf-most div{display:flex;flex-wrap:wrap;gap:6px 26px;padding-top:12px}
+.pf-most div a{font-size:14px;color:#33383B}
+.pf-top{position:absolute;right:4%;bottom:96px;width:40px;height:40px;border:0;border-radius:0;background:#6B7378;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf-top:hover{background:#0D0D0D}
+.pf-bottom{margin-top:72px;font-size:13px;text-transform:uppercase}
+.pf-bottom span:last-child a{text-transform:none;font-size:14px}
+@media (max-width:900px){.pf-more{gap:14px 22px;padding:30px 6%}.pf-more a{font-size:12px}.pf-top{bottom:120px}}
+
+/* ===== Buy-column accordions (DELIVERY / DESCRIPTION & FIT / REVIEWS / RETURNS) with + / − ===== */
+.pd-acc{margin-top:26px;border-top:1px solid #E1E4E6}
+.pd-acc details{border-bottom:1px solid #E1E4E6}
+.pd-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:18px 4px;font-family:var(--vx-font);font-size:15px;letter-spacing:0;color:#0D0D0D;text-transform:uppercase}
+.pd-acc summary::-webkit-details-marker{display:none}
+.pd-acc-ic{position:relative;width:16px;height:16px;flex:none}
+.pd-acc-ic::before,.pd-acc-ic::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:#0D0D0D;transition:transform .2s}
+.pd-acc-ic::after{transform:rotate(90deg)}
+.pd-acc details[open] .pd-acc-ic::after{transform:rotate(0)}
+.pd-acc-body{padding:2px 4px 20px;font-size:14px;line-height:1.65;color:#33383B}
+.pd-acc-body p{margin:0 0 10px}
+.pd-acc-body a{color:#0D0D0D;text-decoration:underline}
+.pd-acc-body .link-like{font-weight:700;letter-spacing:.04em;text-decoration:underline;background:none;border:0;padding:0;color:#0D0D0D;cursor:pointer}
+
+/* the product-page footer must stay white (beats the site footer's dark rules) */
+footer.pf,.app footer.pf{background:#fff!important;color:#0D0D0D!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+footer.pf a,footer.pf button:not(.pf-top),footer.pf summary,footer.pf h4,footer.pf input{color:#0D0D0D!important;font-family:inherit}
+footer.pf h4{font-family:var(--vx-display)!important}
+footer.pf p{color:#33383B!important}
+footer.pf .pf-most div a{color:#33383B!important}
+footer.pf .pf-top{color:#fff!important}
+footer.pf a{display:flex}
+footer.pf .pf-bottom a{display:inline}
+@media (max-width:900px){footer.pf{margin-bottom:64px!important}}
