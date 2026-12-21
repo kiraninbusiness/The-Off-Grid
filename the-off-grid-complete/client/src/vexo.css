@@ -983,3 +983,6 @@ footer.pf .pf-bottom a{display:inline}
 .product-details-page .product-details-header>.product-details-logo{justify-self:center}
 .product-details-page .product-details-header>span{justify-self:end;font-size:11px;letter-spacing:.08em;color:#7a8084}
 @media (max-width:900px){.product-details-page .product-details-header>span{display:block!important;visibility:hidden}}
+.product-details-page .product-details-header>.product-details-logo{grid-column:2}
+.product-details-page .product-details-header>span{grid-column:3}
+.product-details-page .product-details-header>.product-back{position:static!important;grid-column:1}
